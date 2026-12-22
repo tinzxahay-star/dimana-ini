@@ -24,7 +24,7 @@ Buka situs di atas. Yang muncul pertama adalah **layar download** dengan hero bi
 | **iPhone / iPad** (Safari) | Buka situs → tombol **Share** (⬆️) → **Add to Home Screen** |
 | **Windows** (Chrome / Edge) | Buka situs → tombol **⬇️ DOWNLOAD** (atau ikon **install** di address bar) → **Install** |
 
-Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di dalam app (mode standalone) game langsung terbuka. Ini yang dimaksud “download dulu, baru main”.
+Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di dalam app (mode standalone) game langsung terbuka. Ini yang dimaksud “download dulu, baru main”. Kalau ikonnya belum muncul di layar utama, tunggu beberapa detik lalu cek daftar aplikasi (app drawer) atau cari “Dimana ini?”.
 
 > **Offline:** app, bendera, dan Leaflet di-cache otomatis. Tile peta disimpan saat dilihat, jadi area yang sudah pernah kamu buka tetap tampil tanpa internet. Area baru butuh koneksi.
 
@@ -117,6 +117,8 @@ Pangkat akhir berdasarkan skor total:
 
 ## 🔄 Update Terbaru
 
+- **Perbaikan install**: setelah menekan Install, game tidak lagi terbuka otomatis di tab browser. Muncul pesan “App sudah terpasang” + panduan mencari ikonnya (layar utama, atau daftar aplikasi kalau belum terlihat). Game tetap hanya terbuka dari app yang sudah di-install (standalone).
+- **Service worker v7** agar versi terbaru langsung terpakai.
 - **Tampilan download dirombak** mengikuti gaya landing page: hero biru laut dengan gelombang, judul besar, tombol install putih, tombol panduan install, menu ☰, lalu bagian putih berisi fitur game dan panduan per perangkat.
 - **Background foto baru** di hero download: foto peta dunia TINZX (versi landscape untuk desktop, crop portrait untuk HP) dengan lapisan gelap agar teks tetap terbaca.
 - **Service worker v6** agar tampilan dan background baru langsung terpakai.
