@@ -10,13 +10,13 @@ Satu halaman HTML, tanpa build. Bisa dipasang sebagai app (PWA) di HP maupun Win
 
 > Link lama (`dimana-negara-ini`) sudah diganti dengan alamat baru di atas.
 >
-> Situs ini sekarang berupa **halaman download**: game baru bisa dimainkan setelah app di-install ke HP/Windows (atau dibuka dari file yang sudah diunduh). Tidak bisa langsung main dari browser.
+> Situs ini sekarang berupa **halaman download** bergaya landing page: game baru bisa dimainkan setelah app di-install ke HP/Windows (atau dibuka dari file yang sudah diunduh). Tidak bisa langsung main dari browser.
 
 ---
 
 ## 📲 Download & Install (HP / Windows)
 
-Buka situs di atas. Yang muncul pertama adalah **layar download**; lobby game belum bisa dibuka dari browser. Tekan tombol **⬇️ DOWNLOAD SEKARANG** (atau **DOWNLOAD & INSTALL** kalau browser mendukung), lalu install:
+Buka situs di atas. Yang muncul pertama adalah **layar download** dengan hero biru laut, tombol install besar, dan panduan per perangkat; lobby game belum bisa dibuka dari browser. Tekan tombol **⬇️ Download sekarang** (atau **Download & install** kalau browser mendukung), lalu install:
 
 | Perangkat | Cara install |
 | --- | --- |
@@ -30,7 +30,7 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di dalam app (mode
 
 ## ✨ Fitur
 
-- **Gerbang download**: layar awal berisi tombol download/install; lobby hanya terbuka setelah app di-install (mode standalone) atau file dibuka langsung dari perangkat
+- **Gerbang download**: layar awal bergaya landing page (hero biru laut, tombol install, panduan Android/iPhone/Windows, dan daftar fitur); lobby hanya terbuka setelah app di-install (mode standalone) atau file dibuka langsung dari perangkat
 - **Lobby** untuk memilih wilayah: **Seluruh Dunia** atau satu benua (**Asia, Eropa, Amerika, Afrika, Oceania**) — jumlah negaranya ditampilkan di tiap pilihan
 - **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan)
 - **Rekor per mode** tersimpan di perangkat (localStorage) dan tampil di kartu lobby
@@ -117,9 +117,10 @@ Pangkat akhir berdasarkan skor total:
 
 ## 🔄 Update Terbaru
 
-- **Layar download baru**: game tidak lagi langsung bisa dimainkan dari browser. Install app (PWA) dulu lewat tombol **⬇️ DOWNLOAD SEKARANG**, lalu buka dari layar utama / Start Menu.
+- **Tampilan download dirombak** mengikuti gaya landing page: hero biru laut dengan gelombang, judul besar, tombol install putih, tombol panduan install, menu ☰, lalu bagian putih berisi fitur game dan panduan per perangkat.
+- **Service worker v5** agar tampilan baru langsung terpakai.
+- **Layar download sebelumnya**: game tidak lagi langsung bisa dimainkan dari browser. Install app (PWA) dulu lewat tombol download, lalu buka dari layar utama / Start Menu.
 - **Kredit TINZX** tampil di layar download dan lobby.
-- **Service worker v4** agar versi baru langsung terpakai.
 - README dan tautan GitHub diperbarui.
 - **Nama app: “Dimana ini?”** (judul, manifest, service worker, dan README).
 - **Kredit TINZX** ditambahkan di lobby.
