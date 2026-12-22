@@ -4,30 +4,33 @@ Game tebak lokasi negara di peta dunia oleh **TINZX**. Bendera sebuah negara dit
 
 Satu halaman HTML, tanpa build. Bisa dipasang sebagai app (PWA) di HP maupun Windows, dan bisa dibuka offline setelah pertama kali dimuat.
 
-**Main online:** https://tinzxahay-star.github.io/dimana-ini/
+**Download / install app:** https://tinzxahay-star.github.io/dimana-ini/
 
 **Repo GitHub:** https://github.com/tinzxahay-star/dimana-ini
 
 > Link lama (`dimana-negara-ini`) sudah diganti dengan alamat baru di atas.
+>
+> Situs ini sekarang berupa **halaman download**: game baru bisa dimainkan setelah app di-install ke HP/Windows (atau dibuka dari file yang sudah diunduh). Tidak bisa langsung main dari browser.
 
 ---
 
-## 📲 Install di HP & Windows
+## 📲 Download & Install (HP / Windows)
 
-Buka situs di atas, lalu pasang sebagai app:
+Buka situs di atas. Yang muncul pertama adalah **layar download**; lobby game belum bisa dibuka dari browser. Tekan tombol **⬇️ DOWNLOAD SEKARANG** (atau **DOWNLOAD & INSTALL** kalau browser mendukung), lalu install:
 
 | Perangkat | Cara install |
 | --- | --- |
-| **Android** (Chrome) | Buka situs → tombol **📲 INSTALL KE HP / WINDOWS** atau menu **⋮** → **Install app / Add to Home screen** |
+| **Android** (Chrome) | Buka situs → tombol **⬇️ DOWNLOAD** → **Install** (atau menu **⋮** → **Install app / Add to Home screen**) |
 | **iPhone / iPad** (Safari) | Buka situs → tombol **Share** (⬆️) → **Add to Home Screen** |
-| **Windows** (Chrome / Edge) | Buka situs → ikon **install** di address bar → **Install** |
+| **Windows** (Chrome / Edge) | Buka situs → tombol **⬇️ DOWNLOAD** (atau ikon **install** di address bar) → **Install** |
 
-Setelah dipasang, game muncul sebagai app sendiri (tanpa address bar) dan bisa dibuka dari layar utama / Start Menu.
+Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di dalam app (mode standalone) game langsung terbuka. Ini yang dimaksud “download dulu, baru main”.
 
 > **Offline:** app, bendera, dan Leaflet di-cache otomatis. Tile peta disimpan saat dilihat, jadi area yang sudah pernah kamu buka tetap tampil tanpa internet. Area baru butuh koneksi.
 
 ## ✨ Fitur
 
+- **Gerbang download**: layar awal berisi tombol download/install; lobby hanya terbuka setelah app di-install (mode standalone) atau file dibuka langsung dari perangkat
 - **Lobby** untuk memilih wilayah: **Seluruh Dunia** atau satu benua (**Asia, Eropa, Amerika, Afrika, Oceania**) — jumlah negaranya ditampilkan di tiap pilihan
 - **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan)
 - **Rekor per mode** tersimpan di perangkat (localStorage) dan tampil di kartu lobby
@@ -57,17 +60,18 @@ Yang sudah diterapkan supaya aman dan tidak mudah salah dituduh berbahaya:
 
 ## 🚀 Cara Menjalankan
 
-Tidak perlu server atau npm untuk sekadar main. Langsung buka file:
+Tidak perlu server atau npm. Buka `index.html`:
 
-```
-index.html
-```
+- Lewat **http/https** (GitHub Pages / server lokal) → muncul **layar download**; install app dulu untuk main.
+- Lewat **file://** (file yang sudah diunduh) → game langsung bisa dimainkan.
 
-Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTML.
+Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTML (preview akan menampilkan layar download).
 
 > Butuh koneksi internet karena Leaflet, tile peta, dan bendera dimuat dari CDN. Untuk fitur **install app** dan **offline**, buka lewat http/https (mis. GitHub Pages atau server lokal), karena service worker tidak jalan di `file://`.
 
 ## 🎮 Cara Main
+
+> Buka app yang sudah di-install (bukan dari tab browser biasa), lalu ikuti langkah berikut.
 
 1. Di **lobby**, pilih **Seluruh Dunia** atau benua yang mau dimainkan.
 2. Tekan **MULAI MAIN**.
@@ -113,7 +117,11 @@ Pangkat akhir berdasarkan skor total:
 
 ## 🔄 Update Terbaru
 
-- **Nama app baru: “Dimana ini?”** (judul, manifest, service worker, dan README).
+- **Layar download baru**: game tidak lagi langsung bisa dimainkan dari browser. Install app (PWA) dulu lewat tombol **⬇️ DOWNLOAD SEKARANG**, lalu buka dari layar utama / Start Menu.
+- **Kredit TINZX** tampil di layar download dan lobby.
+- **Service worker v4** agar versi baru langsung terpakai.
+- README dan tautan GitHub diperbarui.
+- **Nama app: “Dimana ini?”** (judul, manifest, service worker, dan README).
 - **Kredit TINZX** ditambahkan di lobby.
 - **Alamat baru**: https://tinzxahay-star.github.io/dimana-ini/ (repo: `dimana-ini`).
 - **Pengerasan keamanan**: SRI untuk Leaflet, CSP, tanpa izin sensitif, dan tetap tanpa pelacakan.
