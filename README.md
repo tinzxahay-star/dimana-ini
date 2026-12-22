@@ -1,0 +1,165 @@
+# 🌍 Dimana ini?
+
+Game tebak lokasi negara di peta dunia oleh **TINZX**. Bendera sebuah negara ditampilkan, lalu kamu menebak letaknya dengan menaruh pin di peta. Makin dekat tebakanmu, makin besar skormu.
+
+Satu halaman HTML, tanpa build. Bisa dipasang sebagai app (PWA) di HP maupun Windows, dan bisa dibuka offline setelah pertama kali dimuat.
+
+**Main online:** https://tinzxahay-star.github.io/dimana-ini/
+
+**Repo GitHub:** https://github.com/tinzxahay-star/dimana-ini
+
+> Link lama (`dimana-negara-ini`) sudah diganti dengan alamat baru di atas.
+
+---
+
+## 📲 Install di HP & Windows
+
+Buka situs di atas, lalu pasang sebagai app:
+
+| Perangkat | Cara install |
+| --- | --- |
+| **Android** (Chrome) | Buka situs → tombol **📲 INSTALL KE HP / WINDOWS** atau menu **⋮** → **Install app / Add to Home screen** |
+| **iPhone / iPad** (Safari) | Buka situs → tombol **Share** (⬆️) → **Add to Home Screen** |
+| **Windows** (Chrome / Edge) | Buka situs → ikon **install** di address bar → **Install** |
+
+Setelah dipasang, game muncul sebagai app sendiri (tanpa address bar) dan bisa dibuka dari layar utama / Start Menu.
+
+> **Offline:** app, bendera, dan Leaflet di-cache otomatis. Tile peta disimpan saat dilihat, jadi area yang sudah pernah kamu buka tetap tampil tanpa internet. Area baru butuh koneksi.
+
+## ✨ Fitur
+
+- **Lobby** untuk memilih wilayah: **Seluruh Dunia** atau satu benua (**Asia, Eropa, Amerika, Afrika, Oceania**) — jumlah negaranya ditampilkan di tiap pilihan
+- **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan)
+- **Rekor per mode** tersimpan di perangkat (localStorage) dan tampil di kartu lobby
+- **15 ronde**, masing-masing **30 detik**; timer berhenti saat tab tidak aktif dan tidak melar saat browser lambat
+- Skor berbasis **jarak** (dihitung dengan rumus haversine)
+- Mendukung **negara kepulauan / negara luas**: jarak dihitung ke titik terdekat di dalam wilayah negara, jadi klik di pulau mana pun di Indonesia tetap dinilai dekat
+- **Bisa dimainkan tanpa mouse**: tekan `SPASI` untuk menaruh pin di tengah peta, geser peta dengan tombol panah, tekan `SPASI` lagi untuk menjawab
+- Tombol **🏠 Lobby** (atau `Esc`) untuk keluar dari permainan kapan saja, plus **Kembali ke Lobby** di layar akhir
+- Mendukung **zoom 2 jari** di HP dan tata letak responsif (lobby bisa di-scroll di layar kecil)
+- Peta fallback otomatis (Esri World Street Map → OpenStreetMap) kalau tile gagal dimuat
+- Hasil akhir berisi skor total, rata-rata jarak, tebakan terdekat, pangkat/rank, dan riwayat tiap ronde
+- Bendera non-persegi (mis. Nepal) tampil utuh, tidak terpotong
+
+## 🛡️ Keamanan & Privasi
+
+App ini murni HTML, CSS, dan JavaScript yang bisa dibaca (tanpa obfuscation, tanpa `eval`, tanpa kode tersembunyi). Tidak ada akun, iklan, pelacakan, atau pengiriman data pribadi: rekor hanya disimpan di perangkatmu sendiri.
+
+Yang sudah diterapkan supaya aman dan tidak mudah salah dituduh berbahaya:
+
+- **Subresource Integrity (SRI)** untuk Leaflet dari CDN — file yang dimuat harus persis sama dengan yang diterbitkan Leaflet.
+- **Content Security Policy (CSP)** yang membatasi sumber script, style, gambar, dan koneksi hanya ke domain yang memang dipakai.
+- **Service worker hanya di http/https**, tanpa akses ke file lokal atau data pribadi.
+- Tidak meminta izin sensitif (kamera, mikrofon, kontak, lokasi, dsb.).
+- Kode sumber terbuka dan bisa diperiksa siapa saja di repo GitHub.
+
+> Catatan: ini **aplikasi web (PWA)**, bukan APK. Sensor antivirus di HP umumnya memindai file APK; untuk app web, pastikan dibuka dari alamat resmi di atas. Tidak ada yang bisa menjamin hasil semua merek antivirus, tetapi kode bersih, terbuka, dan tanpa izin sensitif membuat salah deteksi jauh lebih kecil.
+
+## 🚀 Cara Menjalankan
+
+Tidak perlu server atau npm untuk sekadar main. Langsung buka file:
+
+```
+index.html
+```
+
+Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTML.
+
+> Butuh koneksi internet karena Leaflet, tile peta, dan bendera dimuat dari CDN. Untuk fitur **install app** dan **offline**, buka lewat http/https (mis. GitHub Pages atau server lokal), karena service worker tidak jalan di `file://`.
+
+## 🎮 Cara Main
+
+1. Di **lobby**, pilih **Seluruh Dunia** atau benua yang mau dimainkan.
+2. Tekan **MULAI MAIN**.
+3. Lihat bendera + nama negara di panel atas.
+4. Klik peta untuk menaruh pin tebakan.
+5. Tekan **KUNCI JAWABAN** (atau `SPASI`) untuk menjawab.
+6. Pin jawaban asli muncul, dihubungkan garis oranye sepanjang selisih tebakanmu.
+7. Tekan **RONDE BERIKUTNYA** (atau `SPASI`) untuk lanjut.
+8. Setelah 15 ronde: **MAIN LAGI** (mode sama) atau **KEMBALI KE LOBBY** (ganti benua).
+
+### Kontrol Keyboard
+
+| Tombol | Aksi |
+| --- | --- |
+| `SPASI` | Taruh pin di tengah peta → atur posisi → `SPASI` lagi untuk mengunci jawaban → `SPASI` lagi untuk ronde berikutnya |
+| `Panah` | Geser peta saat pin dipasang lewat `SPASI` |
+| `+` / `-` | Zoom peta (kontrol bawaan Leaflet) |
+| `Esc` | Keluar ke lobby (dengan konfirmasi) |
+
+## 🏆 Penilaian
+
+Skor tiap ronde berdasarkan jarak tebakan ke negara yang benar:
+
+| Jarak | Poin | Label |
+| --- | --- | --- |
+| < 100 km | 1000 | SEMPURNA! 🎉 |
+| < 500 km | 800 | KEREN BANGET! 🔥 |
+| < 1500 km | 500 | BAGUS! 👍 |
+| < 3000 km | 250 | LUMAYAN 😅 |
+| ≥ 3000 km | 100 | JAUH BANGET 😵 |
+
+Tidak menjawab / waktu habis = **0 poin**.
+
+Pangkat akhir berdasarkan skor total:
+
+| Skor | Pangkat |
+| --- | --- |
+| ≥ 12000 | Master Peta 🗺️🏆 |
+| ≥ 8000 | Penjelajah Hebat ✈️ |
+| ≥ 5000 | Tukang Jalan-Jalan 🧳 |
+| ≥ 2500 | Butuh Jalan-Jalan 😅 |
+| < 2500 | Tukang Nyasar 😵‍💫 |
+
+## 🔄 Update Terbaru
+
+- **Nama app baru: “Dimana ini?”** (judul, manifest, service worker, dan README).
+- **Kredit TINZX** ditambahkan di lobby.
+- **Alamat baru**: https://tinzxahay-star.github.io/dimana-ini/ (repo: `dimana-ini`).
+- **Pengerasan keamanan**: SRI untuk Leaflet, CSP, tanpa izin sensitif, dan tetap tanpa pelacakan.
+- Rekor lama dari nama sebelumnya tetap terbaca, lalu disimpan dengan kunci baru.
+- Cache service worker dinaikkan ke `v3` dan cache nama lama dibersihkan otomatis.
+- Lobby bisa dipilih per benua, rekor per mode, timer yang akurat, dan tombol keluar ke lobby.
+
+## 📁 Struktur File
+
+```
+web gabut/
+├── index.html              # game utama (single page)
+├── manifest.webmanifest    # metadata app (nama, ikon, warna) untuk install PWA
+├── sw.js                   # service worker: cache offline
+├── icons/                  # ikon app (192, 512, maskable, apple-touch)
+├── _test.html              # varian uji lama (lokal, tidak dipakai)
+└── README.md
+```
+
+File yang perlu di-deploy ke hosting: `index.html`, `manifest.webmanifest`, `sw.js`, dan folder `icons/`.
+
+## 🗂️ Data Negara
+
+Semua data ada di dalam file HTML sebagai array JavaScript:
+
+```js
+{ name:"Indonesia", flag:"🇮🇩", code:"id", benua:"asia",
+  lat:-2.5, lng:118,
+  points:[[-6.2,106.8],[3.6,98.7], ...] }
+```
+
+- `code` → kode negara 2 huruf untuk gambar bendera (flagcdn.com)
+- `lat`/`lng` → titik pusat, dipakai untuk pin jawaban saat waktu habis
+- `points` → daftar titik di dalam wilayah negara; jarak tebakan diukur ke titik **terdekat**
+- `benua` → filter mode (`asia`, `eropa`, `amerika`, `afrika`, `oceania`)
+
+Menambah negara cukup menambahkan objek baru ke array `COUNTRIES` atau `EXTRA_COUNTRIES`.
+
+## 🛠️ Teknologi
+
+- HTML, CSS, dan JavaScript murni (tanpa framework)
+- [Leaflet 1.9.4](https://leafletjs.com/) untuk peta interaktif
+- Tile peta: Esri World Street Map (fallback: OpenStreetMap)
+- Bendera: [flagcdn.com](https://flagcdn.com/)
+- PWA (Web App Manifest + Service Worker) untuk install di HP/Windows dan caching offline
+
+---
+
+Dibuat oleh **TINZX** ✨
