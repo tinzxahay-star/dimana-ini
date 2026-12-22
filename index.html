@@ -123,8 +123,9 @@
   .dlHero{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;
     padding:calc(14px + env(safe-area-inset-top)) 18px 92px;
     background:
-      radial-gradient(120% 70% at 50% 106%, rgba(160,225,255,.42) 0%, rgba(70,155,220,.16) 46%, transparent 72%),
-      radial-gradient(90% 55% at 10% 60%, rgba(80,170,235,.26) 0%, transparent 66%),
+      linear-gradient(180deg,rgba(3,13,26,.92) 0%,rgba(4,20,37,.7) 28%,rgba(5,27,49,.46) 56%,rgba(6,34,62,.5) 78%,#0f5688 100%),
+      radial-gradient(120% 70% at 50% 106%,rgba(160,225,255,.26) 0%,transparent 72%),
+      url("./bg-download.jpg") center 38% / cover no-repeat,
       linear-gradient(180deg,#04101f 0%,#072842 32%,#0a3c66 62%,#0f5688 100%)}
   .dlHeader{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;
     width:100%;max-width:920px;margin:0 auto}
@@ -191,6 +192,13 @@
   .dlGuideBtn:hover{background:#123c63}
   .dlFooterCredit{margin-top:28px;text-align:center;font-size:12px;letter-spacing:2px;font-weight:700;color:#7d94a8}
   .dlFooterCredit b{color:#b8860b;letter-spacing:3px}
+  @media (max-width:600px){
+    .dlHero{background:
+      linear-gradient(180deg,rgba(3,13,26,.9) 0%,rgba(4,20,37,.66) 28%,rgba(5,27,49,.44) 56%,rgba(6,34,62,.5) 78%,#0f5688 100%),
+      radial-gradient(120% 70% at 50% 106%,rgba(160,225,255,.26) 0%,transparent 72%),
+      url("./bg-download-mobile.jpg") center 30% / cover no-repeat,
+      linear-gradient(180deg,#04101f 0%,#072842 32%,#0a3c66 62%,#0f5688 100%)}
+  }
   @media (min-width:760px){
     .dlHero{padding-left:32px;padding-right:32px;padding-bottom:110px}
     .dlHeroBody{padding-top:60px}
