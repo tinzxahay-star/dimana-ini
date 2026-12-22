@@ -329,7 +329,7 @@
         <h3>📲 Cara install</h3>
         <p class="dlHint" style="color:#687d90;min-height:0;margin:0">Pasang sekali, lalu buka dari layar utama seperti app biasa.</p>
         <div class="dlGuideGrid">
-          <div class="dlGuide"><b>🤖 Android</b><small>Chrome → menu ⋮ → Install app / Tambahkan ke layar utama</small></div>
+          <div class="dlGuide"><b>🤖 Android</b><small>Chrome → menu ⋮ → Install app. Ikon muncul di layar utama; kalau tidak, cek daftar aplikasi.</small></div>
           <div class="dlGuide"><b>🍎 iPhone / iPad</b><small>Safari → Share ⬆️ → Add to Home Screen</small></div>
           <div class="dlGuide"><b>💻 Windows</b><small>Chrome / Edge → ikon install di address bar</small></div>
         </div>
@@ -1047,6 +1047,9 @@ window.addEventListener("load", function(){
   var menu = document.getElementById("dlMenu");
   var deferredPrompt = null;
   var unlocked = false;
+  var INSTALLED_KEY = "dimanaIniInstalled";
+  var installed = false;
+  try { installed = localStorage.getItem(INSTALLED_KEY) === "1"; } catch(e){}
   var ua = navigator.userAgent;
   var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
               (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
@@ -1077,18 +1080,40 @@ window.addEventListener("load", function(){
     else if(mq.addListener) mq.addListener(onDisplayMode);
   }
 
+  // Setelah app ter-install: beri tahu di mana ikonnya.
+  // Game TIDAK dibuka otomatis di tab browser, karena app yang ter-install
+  // dibuka dari ikonnya sendiri (standalone) dan ikon itu bisa butuh waktu
+  // sebelum muncul di layar utama / daftar aplikasi.
+  function showInstalledUI(){
+    if(dlBtn) dlBtn.textContent = "✅ App sudah terpasang";
+    if(guideDownloadBtn) guideDownloadBtn.textContent = "✅ App sudah terpasang";
+    if(topInstallBtn) topInstallBtn.textContent = "Terpasang";
+    setHint("App sudah terpasang ✅ Buka ikon <b>Dimana ini?</b> dari layar utama HP. Kalau ikonnya belum kelihatan, tunggu beberapa detik lalu buka daftar aplikasi (geser ke atas dari beranda) atau cari \"Dimana ini?\" di menu aplikasi. 📲");
+  }
+
+  if(installed && !standalone && location.protocol !== "file:") showInstalledUI();
+
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
     deferredPrompt = e;
+    installed = false;
+    try { localStorage.removeItem(INSTALLED_KEY); } catch(err){}
     if(dlBtn) dlBtn.textContent = "⬇️ Download & install";
     if(guideDownloadBtn) guideDownloadBtn.textContent = "⬇️ Download & install";
+    if(topInstallBtn) topInstallBtn.textContent = "Install";
   });
   window.addEventListener("appinstalled", function(){
     deferredPrompt = null;
-    unlockGame();
+    installed = true;
+    try { localStorage.setItem(INSTALLED_KEY, "1"); } catch(err){}
+    showInstalledUI();
   });
 
   function requestInstall(){
+    if(installed){
+      setHint("App sudah terpasang ✅ Buka dari ikon di layar utama atau daftar aplikasi HP kamu. 📲");
+      return;
+    }
     if(deferredPrompt){
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(function(choice){
