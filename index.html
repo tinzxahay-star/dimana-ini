@@ -118,10 +118,30 @@
     padding:17px 52px;border-radius:999px;box-shadow:0 12px 30px rgba(255,140,0,.5);transition:transform .12s}
   .bigBtn:hover{transform:scale(1.06)}
   .bigBtn:active{transform:scale(.96)}
-  .installBtn{background:rgba(255,255,255,.08);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
-    padding:11px 22px;font-size:14px;font-weight:800;margin-top:14px;transition:all .15s;display:none}
-  .installBtn:hover{background:rgba(255,255,255,.18)}
-  .installHint{margin-top:10px;font-size:12px;color:#8fd0ff;line-height:1.6;display:none}
+  /* ---------- LAYAR DOWNLOAD (gerbang sebelum main) ---------- */
+  .dlCard{max-width:560px;padding-bottom:10px}
+  .dlIconWrap{position:relative;display:inline-block;margin-bottom:10px}
+  .dlIcon{width:108px;height:108px;border-radius:26px;display:block;border:2px solid rgba(255,255,255,.3);
+    box-shadow:0 16px 38px rgba(0,0,0,.55),0 0 38px rgba(96,180,255,.35)}
+  .dlIconBadge{position:absolute;right:-10px;bottom:-10px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:19px;background:linear-gradient(135deg,#ffb020,#ff7b1c);border:3px solid #08233f;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+  .dlTag{font-size:10.5px;font-weight:900;letter-spacing:1.8px;color:#8fd0ff;margin-bottom:2px}
+  .flagStrip{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 16px}
+  .flagStrip img{width:36px;height:24px;object-fit:cover;border-radius:5px;border:1px solid rgba(255,255,255,.4);
+    box-shadow:0 3px 8px rgba(0,0,0,.35);background:#0b3d68}
+  .dlBtn{width:100%;max-width:430px;animation:glowPulse 2.4s ease-in-out infinite}
+  @keyframes glowPulse{0%,100%{box-shadow:0 12px 30px rgba(255,140,0,.5)}50%{box-shadow:0 12px 44px rgba(255,190,70,.9)}}
+  .dlHint{font-size:12.5px;color:#a8d4f5;line-height:1.6;margin:12px auto 0;max-width:450px;min-height:42px}
+  .dlHint b{color:#ffd84d}
+  .dlPlatforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:480px;margin:16px auto 0}
+  .dlPlat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 6px;
+    display:flex;flex-direction:column;align-items:center;gap:2px}
+  .dlPlat .pEmoji{font-size:21px;line-height:1.1}
+  .dlPlat b{font-size:12px;color:#fff}
+  .dlPlat small{font-size:9.5px;color:#8fd0ff;font-weight:700;line-height:1.35}
+  .dlNote{margin-top:16px;font-size:12px;color:#9fc7e8;line-height:1.7}
+  @media (max-width:420px){ .dlBtn{font-size:17px;padding:15px 18px;letter-spacing:1px} }
+  @media (max-width:380px){ .dlPlat small{font-size:8.5px} .dlIcon{width:92px;height:92px} }
   .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
   .lobbyBtn{background:rgba(255,255,255,.09);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
     padding:12px 26px;font-size:14px;font-weight:800;transition:all .15s}
@@ -186,8 +206,39 @@
   <button id="nextBtn">RONDE BERIKUTNYA ➜</button>
 </div>
 
+<!-- LAYAR DOWNLOAD -->
+<div class="overlay" id="downloadScreen">
+  <div class="card dlCard">
+    <div class="dlIconWrap">
+      <img class="dlIcon" src="./icons/icon-192.png" alt="Ikon Dimana ini?">
+      <span class="dlIconBadge">⬇️</span>
+    </div>
+    <div class="dlTag">GAME GEOGRAFI • GRATIS • TANPA IKLAN</div>
+    <h1>DIMANA<br>INI?</h1>
+    <p class="subtitle">Lihat benderanya, tebak letaknya di peta dunia!<br>
+      <b style="color:#ffd84d"><span id="totalCountriesDl">198</span> negara · 6 mode · 15 ronde</b></p>
+    <div class="flagStrip">
+      <img src="https://flagcdn.com/w80/id.png" alt="Indonesia" loading="lazy">
+      <img src="https://flagcdn.com/w80/jp.png" alt="Jepang" loading="lazy">
+      <img src="https://flagcdn.com/w80/br.png" alt="Brasil" loading="lazy">
+      <img src="https://flagcdn.com/w80/fr.png" alt="Perancis" loading="lazy">
+      <img src="https://flagcdn.com/w80/ke.png" alt="Kenya" loading="lazy">
+      <img src="https://flagcdn.com/w80/au.png" alt="Australia" loading="lazy">
+    </div>
+    <button class="bigBtn dlBtn" id="downloadBtn">⬇️ DOWNLOAD SEKARANG</button>
+    <p class="dlHint" id="downloadHint">Download dulu, lalu buka app-nya dari layar utama. Main langsung dari browser belum tersedia.</p>
+    <div class="dlPlatforms">
+      <div class="dlPlat"><span class="pEmoji">🤖</span><b>Android</b><small>Chrome → Install app</small></div>
+      <div class="dlPlat"><span class="pEmoji">🍎</span><b>iPhone</b><small>Share → Add to Home Screen</small></div>
+      <div class="dlPlat"><span class="pEmoji">💻</span><b>Windows</b><small>Chrome/Edge → Install</small></div>
+    </div>
+    <p class="dlNote">📴 Setelah di-install, game bisa dibuka offline.<br>🔒 Tanpa akun, iklan, atau pelacakan.</p>
+    <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
+  </div>
+</div>
+
 <!-- LAYAR AWAL -->
-<div class="overlay" id="startScreen">
+<div class="overlay hidden" id="startScreen">
   <div class="card">
     <div class="globe">🌍</div>
     <h1>DIMANA<br>INI?</h1>
@@ -196,8 +247,6 @@
     <div id="modeGrid"></div>
     <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
-    <button class="installBtn" id="installBtn">📲 INSTALL KE HP / WINDOWS</button>
-    <p class="installHint" id="installHint"></p>
     <p class="howto">⏱️ 15 ronde &bull; 30 detik per ronde<br>
     🎯 &lt;100 km = <b>1000 poin</b> &bull; &lt;500 km = <b>800 poin</b> &bull; &lt;1500 km = <b>500</b><br>
     ⌨️ Tanpa mouse? Tekan <b>SPASI</b> buat pin di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab!<br>
@@ -867,13 +916,14 @@ window.addEventListener("keydown", function(e){
 
 window.addEventListener("load", function(){
   document.getElementById("totalCountries").textContent = COUNTRIES.length;
+  document.getElementById("totalCountriesDl").textContent = COUNTRIES.length;
   initMap();
   fitModeBounds(false);
   buildLobby();
   setTimeout(()=>map.invalidateSize(), 300);
 });
 
-/* ================= PWA: INSTALL & OFFLINE ================= */
+/* ================= PWA: DOWNLOAD (INSTALL) & OFFLINE ================= */
 (function(){
   // Service worker (offline) — hanya di http/https, bukan file://
   if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
@@ -882,46 +932,67 @@ window.addEventListener("load", function(){
     });
   }
 
-  var installBtn = document.getElementById("installBtn");
-  var installHint = document.getElementById("installHint");
+  var dlScreen = document.getElementById("downloadScreen");
+  var startScreen = document.getElementById("startScreen");
+  var dlBtn = document.getElementById("downloadBtn");
+  var dlHint = document.getElementById("downloadHint");
   var deferredPrompt = null;
+  var unlocked = false;
   var ua = navigator.userAgent;
   var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
               (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
                    window.navigator.standalone === true;
 
-  function showHint(text){
-    if(!installHint) return;
-    installHint.textContent = text;
-    installHint.style.display = "block";
+  function setHint(html){
+    if(!dlHint) return;
+    dlHint.innerHTML = html;
+  }
+
+  // Game cuma dibuka kalau app sudah di-"download" (di-install / dibuka standalone)
+  // atau kalau file-nya dibuka langsung dari perangkat (file://).
+  function unlockGame(){
+    if(unlocked) return;
+    unlocked = true;
+    if(dlScreen) dlScreen.classList.add("hidden");
+    if(startScreen) startScreen.classList.remove("hidden");
+    if(map) fitModeBounds(true);
+  }
+
+  if(standalone || location.protocol === "file:") unlockGame();
+
+  if(window.matchMedia){
+    var mq = window.matchMedia("(display-mode: standalone)");
+    var onDisplayMode = function(e){ if(e.matches) unlockGame(); };
+    if(mq.addEventListener) mq.addEventListener("change", onDisplayMode);
+    else if(mq.addListener) mq.addListener(onDisplayMode);
   }
 
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
     deferredPrompt = e;
-    if(installBtn && !standalone) installBtn.style.display = "inline-block";
+    if(dlBtn) dlBtn.textContent = "⬇️ DOWNLOAD & INSTALL";
   });
   window.addEventListener("appinstalled", function(){
     deferredPrompt = null;
-    if(installBtn) installBtn.style.display = "none";
-    if(installHint) installHint.style.display = "none";
+    unlockGame();
   });
 
-  if(isIOS && !standalone && installBtn) installBtn.style.display = "inline-block";
-
-  if(installBtn){
-    installBtn.addEventListener("click", function(){
+  if(dlBtn){
+    dlBtn.addEventListener("click", function(){
       if(deferredPrompt){
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(){
+        deferredPrompt.userChoice.then(function(choice){
           deferredPrompt = null;
-          installBtn.style.display = "none";
-        });
+          if(dlBtn) dlBtn.textContent = "⬇️ DOWNLOAD SEKARANG";
+          if(choice && choice.outcome === "dismissed"){
+            setHint("Install dibatalkan. Klik download lagi, atau pasang lewat menu browser (<b>⋮</b>) → <b>Install app</b>. 📲");
+          }
+        }).catch(function(){});
       } else if(isIOS){
-        showHint("Di iPhone/iPad: buka di Safari → tombol Share (⬆️) → “Add to Home Screen”.");
+        setHint("Di iPhone/iPad: buka di <b>Safari</b> → tombol <b>Share (⬆️)</b> → <b>Add to Home Screen</b>, lalu buka app dari layar utama. 📲");
       } else {
-        showHint("Buka menu browser → “Install app” / “Tambahkan ke layar utama”.");
+        setHint("Buka menu browser (<b>⋮</b>) → <b>Install app</b> / <b>Tambahkan ke layar utama</b>, lalu buka app dari layar utama / Start Menu. 📲");
       }
     });
   }
