@@ -118,7 +118,8 @@ Pangkat akhir berdasarkan skor total:
 ## 🔄 Update Terbaru
 
 - **Tampilan download dirombak** mengikuti gaya landing page: hero biru laut dengan gelombang, judul besar, tombol install putih, tombol panduan install, menu ☰, lalu bagian putih berisi fitur game dan panduan per perangkat.
-- **Service worker v5** agar tampilan baru langsung terpakai.
+- **Background foto baru** di hero download: foto peta dunia TINZX (versi landscape untuk desktop, crop portrait untuk HP) dengan lapisan gelap agar teks tetap terbaca.
+- **Service worker v6** agar tampilan dan background baru langsung terpakai.
 - **Layar download sebelumnya**: game tidak lagi langsung bisa dimainkan dari browser. Install app (PWA) dulu lewat tombol download, lalu buka dari layar utama / Start Menu.
 - **Kredit TINZX** tampil di layar download dan lobby.
 - README dan tautan GitHub diperbarui.
@@ -137,12 +138,14 @@ web gabut/
 ├── index.html              # game utama (single page)
 ├── manifest.webmanifest    # metadata app (nama, ikon, warna) untuk install PWA
 ├── sw.js                   # service worker: cache offline
+├── bg-download.jpg         # background hero download (landscape / desktop)
+├── bg-download-mobile.jpg  # crop portrait background untuk HP
 ├── icons/                  # ikon app (192, 512, maskable, apple-touch)
 ├── _test.html              # varian uji lama (lokal, tidak dipakai)
 └── README.md
 ```
 
-File yang perlu di-deploy ke hosting: `index.html`, `manifest.webmanifest`, `sw.js`, dan folder `icons/`.
+File yang perlu di-deploy ke hosting: `index.html`, `manifest.webmanifest`, `sw.js`, `bg-download.jpg`, `bg-download-mobile.jpg`, dan folder `icons/`.
 
 ## 🗂️ Data Negara
 
