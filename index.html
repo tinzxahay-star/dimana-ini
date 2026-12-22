@@ -64,7 +64,9 @@
   /* Kartu hasil */
   #resultCard{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:1100;width:min(92vw,430px);
     background:linear-gradient(160deg,#08233f,#0b3d68);border:2px solid #ffd84d;border-radius:20px;padding:16px 18px;
-    text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none;max-height:calc(100dvh - 250px);overflow-y:auto}
+    text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none;max-height:calc(100dvh - 250px);overflow-y:auto;
+    animation:cardIn .22s ease}
+  @keyframes cardIn{from{opacity:0;transform:translateX(-50%) translateY(12px) scale(.96)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
   #resultCard h3{font-size:22px;color:#ffd84d;letter-spacing:.5px}
   #resultCard p{font-size:14px;color:#cfe9ff;margin-top:5px;line-height:1.45}
   #resultCard .big{font-size:19px;font-weight:900;color:#fff}
@@ -72,11 +74,12 @@
 
   /* Pin kustom (divIcon) */
   .pin{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;
-    border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+    border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5);animation:pinDrop .28s cubic-bezier(.2,.9,.3,1.3)}
   .pin span{transform:rotate(45deg);font-size:17px}
   .pin.guess{background:#2563eb}
   .pin.answer{background:#16a34a}
   .pin.miss{background:#dc2626}
+  @keyframes pinDrop{from{transform:rotate(-45deg) scale(.5);opacity:0}to{transform:rotate(-45deg) scale(1);opacity:1}}
   .leaflet-popup-content-wrapper{background:#08233f;color:#fff;border-radius:14px;border:1px solid #60b4ff}
   .leaflet-popup-tip{background:#08233f}
   .leaflet-popup-content{font-size:14px;text-align:center;line-height:1.5}
@@ -254,7 +257,7 @@
       </div>
     </div>
     <div id="statsRow">
-      <div class="stat">🎮 Ronde <span id="roundTxt">1/15</span></div>
+      <div class="stat">🎮 Ronde <span id="roundTxt">1/5</span></div>
       <div class="stat">⭐ Skor <span id="scoreTxt">0</span></div>
       <div class="stat">📏 Jarak <span id="distTxt">—</span></div>
       <button class="stat quitStat" id="quitBtn" title="Keluar ke lobby">🏠 Lobby</button>
@@ -302,7 +305,7 @@
         <p class="dlKicker">GAME GEOGRAFI • GRATIS • TANPA IKLAN</p>
         <h1>Tebak letak negara, <span>satu pin demi satu pin.</span></h1>
         <p class="dlLead">Lihat benderanya, cari negaranya di peta, lalu taruh pin. Makin dekat tebakanmu, makin besar skormu.
-          <b><span id="totalCountriesDl">198</span> negara</b> · 6 wilayah · 15 ronde.</p>
+          <b><span id="totalCountriesDl">198</span> negara</b> · 6 wilayah · 5 ronde.</p>
         <div class="dlActions">
           <button class="dlPrimary" id="downloadBtn" type="button">⬇️ Download sekarang</button>
           <button class="dlSecondary" id="howInstallBtn" type="button">📲 Cara install di HP / Windows</button>
@@ -323,7 +326,7 @@
       <p class="dlInfoLead">Dari menebak benua sampai mengejar rekor, semuanya ada di satu app ringan yang bisa dibuka offline.</p>
       <div class="dlFeatureList">
         <div class="dlFeature"><span class="dlFeatIcon">🌍</span><div><b>198 negara, 6 wilayah</b><p>Main seluruh dunia atau pilih satu benua: Asia, Eropa, Amerika, Afrika, Oceania.</p></div></div>
-        <div class="dlFeature"><span class="dlFeatIcon">🎯</span><div><b>15 ronde, skor dari jarak</b><p>Semakin dekat pin ke negara aslinya, semakin besar poin yang kamu dapat.</p></div></div>
+        <div class="dlFeature"><span class="dlFeatIcon">🎯</span><div><b>5 ronde, skor dari jarak</b><p>Tiap ronde ada titik target acak di dalam negara. Semakin dekat pin-mu, semakin besar poinnya.</p></div></div>
         <div class="dlFeature"><span class="dlFeatIcon">🏆</span><div><b>Rekor per wilayah</b><p>Skor terbaikmu tersimpan di perangkat dan tampil di kartu lobby.</p></div></div>
         <div class="dlFeature"><span class="dlFeatIcon">📴</span><div><b>Bisa offline</b><p>Setelah di-install, game tetap terbuka tanpa internet. Peta butuh koneksi saat area baru dibuka.</p></div></div>
       </div>
@@ -359,8 +362,8 @@
     <div id="modeGrid"></div>
     <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
-    <p class="howto">⏱️ 15 ronde &bull; 30 detik per ronde<br>
-    🎯 &lt;100 km = <b>1000 poin</b> &bull; &lt;500 km = <b>800 poin</b> &bull; &lt;1500 km = <b>500</b><br>
+    <p class="howto">⏱️ 5 ronde &bull; 30 detik per ronde<br>
+    🎯 Makin dekat pin ke titik target, makin besar poinnya (maks <b>1000</b> per ronde)<br>
     ⌨️ Tanpa mouse? Tekan <b>SPASI</b> buat pin di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab!<br>
     📱 Bisa zoom pakai 2 jari di HP</p>
     <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
@@ -603,6 +606,22 @@ const EXTRA_COUNTRIES = [
 ];
 COUNTRIES.push(...EXTRA_COUNTRIES);
 
+/* Nama negara ditampilkan dalam bahasa Inggris supaya cocok dengan label di peta dunia.
+   Diambil dari Intl.DisplayNames bawaan browser, plus sedikit penyesuaian. */
+const EN_NAME_FIX = { tr:"Turkey", mm:"Myanmar", cd:"DR Congo", cg:"Republic of the Congo", ps:"Palestine", xk:"Kosovo" };
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(["en"], { type:"region" }); } catch(e){}
+COUNTRIES.forEach(function(c){
+  let en = EN_NAME_FIX[c.code];
+  if(!en && regionNames){
+    try {
+      const v = regionNames.of(c.code.toUpperCase());
+      if(v && v.toUpperCase() !== c.code.toUpperCase()) en = v;
+    } catch(e){}
+  }
+  if(en) c.name = en;
+});
+
 const BOUNDS = {
   dunia:   {b:[[-62,-182],[86,182]], zoom:2},
   asia:    {b:[[3,42],[52,148]],     zoom:3},
@@ -611,13 +630,13 @@ const BOUNDS = {
   afrika:  {b:[[-37,-20],[38,54]],  zoom:3},
   oceania: {b:[[-50,108],[2,182]],  zoom:3}
 };
-const TOTAL_ROUND = 15, ROUND_TIME = 30;
+const TOTAL_ROUND = 5, ROUND_TIME = 30;
 
 /* ================= STATE ================= */
 let map = null, guessMarker = null, answerMarker = null, line = null;
 let mode = "dunia";
 let questions = [], roundIndex = 0, score = 0;
-let current = null, guessLatLng = null, phase = "idle"; // idle | playing | revealed
+let current = null, target = null, guessLatLng = null, phase = "idle"; // idle | playing | revealed
 let centerPin = false; // true = pin dipasang lewat SPASI, ikut mengikuti titik tengah peta
 let timerId = null, timeLeft = ROUND_TIME, deadline = 0;
 let results = [];
@@ -631,14 +650,12 @@ const MODES = [
   {id:"afrika",  emoji:"🌍", name:"Afrika"},
   {id:"oceania", emoji:"🏝️", name:"Oceania"}
 ];
-const BEST_KEY = "dimana-ini-best-";
-const LEGACY_BEST_KEY = "dimana-negara-best-"; // rekor dari nama lama tetap terbaca
+const BEST_KEY = "dimana-ini-best-v2-"; // format baru (5 ronde) — rekor lama 15 ronde tidak dipakai lagi
 
 function getBest(m){
   try {
     const v = localStorage.getItem(BEST_KEY + m);
-    if (v !== null) return parseInt(v, 10) || 0;
-    return parseInt(localStorage.getItem(LEGACY_BEST_KEY + m) || "0", 10) || 0;
+    return parseInt(v || "0", 10) || 0;
   } catch(e){ return 0; }
 }
 function setBest(m, v){
@@ -685,7 +702,7 @@ function updateLobbySummary(){
 
 /* ================= PETA ================= */
 function initMap(){
-  map = L.map("map", {zoomControl:true, worldCopyJump:true, minZoom:2, maxZoom:12,
+  map = L.map("map", {zoomControl:true, worldCopyJump:true, minZoom:2, maxZoom:12, zoomSnap:0.5,
                       tap:true, bounceAtZoomLimits:false}).setView([20,0],2);
   // Peta hijau ala Google Maps: Esri World Street Map (gratis, tanpa API key).
   // CATATAN: CARTO Voyager sekarang wajib API key (tile-nya watermark "API KEY REQUIRED"), jadi tidak dipakai.
@@ -731,8 +748,9 @@ function pinIcon(cls, emoji){
     html:'<div class="pin '+cls+'"><span>'+emoji+'</span></div>'});
 }
 function placeGuessPin(latlng){
-  if(guessMarker) map.removeLayer(guessMarker);
-  guessMarker = L.marker(latlng,{icon:pinIcon("guess","📍")}).addTo(map);
+  // Pakai marker yang sama kalau sudah ada, biar tidak berkedip saat klik ulang.
+  if(guessMarker) guessMarker.setLatLng(latlng);
+  else guessMarker = L.marker(latlng,{icon:pinIcon("guess","📍")}).addTo(map);
 }
 
 /* ================= UTIL ================= */
@@ -741,25 +759,26 @@ function haversineKm(a,b){
   const s=Math.sin(dLat/2)**2 + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(s));
 }
-// Jarak ke titik wilayah terdekat (penting untuk Indonesia dkk)
-function distanceToCountry(guess, country){
-  let best=Infinity, bestPt=null;
-  country.points.forEach(p=>{ const d=haversineKm(guess,p); if(d<best){best=d;bestPt=p;} });
-  return {km:best, point:bestPt};
+// Titik target ronde: acak dari titik-titik wilayah negara, jadi tidak selalu ibu kota.
+function pickTarget(country){
+  const pts = (country.points && country.points.length) ? country.points : [[country.lat, country.lng]];
+  return pts[Math.floor(Math.random() * pts.length)];
 }
+// Skor turun mulus mengikuti jarak ke titik target (maks 1000, min 50).
 function scoreFor(km){
-  if(km < 100)  return {pts:1000, label:"SEMPURNA! 🎉"};
-  if(km < 500)  return {pts:800,  label:"KEREN BANGET! 🔥"};
-  if(km < 1500) return {pts:500,  label:"BAGUS! 👍"};
-  if(km < 3000) return {pts:250,  label:"LUMAYAN 😅"};
-  return {pts:100, label:"JAUH BANGET 😵"};
+  if(km < 80) return {pts:1000, label:"SEMPURNA! 🎉"};
+  const pts = Math.max(50, Math.round(1000 * Math.exp(-(km - 80) / 1300)));
+  if(km < 400)  return {pts, label:"KEREN BANGET! 🔥"};
+  if(km < 1200) return {pts, label:"BAGUS! 👍"};
+  if(km < 2500) return {pts, label:"LUMAYAN 😅"};
+  return {pts, label:"JAUH BANGET 😵"};
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function buildQuestions(){
   const pool = COUNTRIES.filter(c => mode === "dunia" || c.benua === mode);
   if(!pool.length) return [];
   const qs = [];
-  // Ambil tanpa pengulangan selama stok negara mencukupi (semua mode >= 15 negara).
+  // Ambil tanpa pengulangan selama stok negara mencukupi (semua mode >= 5 negara).
   while(qs.length < TOTAL_ROUND){
     const batch = shuffle(pool.slice());
     for(const c of batch){
@@ -805,7 +824,7 @@ function fitModeBounds(animate){
   if(!map) return;
   const cfg = BOUNDS[mode];
   map.setMaxBounds([[-90,-260],[90,260]]);
-  if(animate) map.flyToBounds(cfg.b,{duration:0.9});
+  if(animate) map.flyToBounds(cfg.b,{duration:0.7});
   else map.fitBounds(cfg.b);
 }
 function clearGuessLayers(){
@@ -815,6 +834,7 @@ function clearGuessLayers(){
 function startRound(){
   clearGuessLayers();
   current = questions[roundIndex];
+  target = pickTarget(current);
   phase = "playing";
   document.getElementById("lockBtn").style.display = "block";
   document.getElementById("lockBtn").disabled = true;
@@ -825,12 +845,15 @@ function startRound(){
   const fi = document.getElementById("flagImg");
   fi.src = "https://flagcdn.com/w320/"+current.code+".png";
   fi.alt = "Bendera "+current.name;
+  // Preload bendera ronde berikutnya biar ganti ronde tidak berkedip.
+  const nxt = questions[roundIndex+1];
+  if(nxt){ const im = new Image(); im.src = "https://flagcdn.com/w320/"+nxt.code+".png"; }
   document.getElementById("countryName").textContent = current.name.toUpperCase();
   document.getElementById("countryHint").textContent =
     mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Cari di benua "+modeInfo(mode).name+"! Klik di peta 👇";
   updateHud();
   document.getElementById("distTxt").textContent = "—";
-  fitModeBounds(true);
+  if(map){ map.stop(); fitModeBounds(true); }
   // Fokus ke peta biar tombol panah langsung bisa menggeser peta (mode keyboard-only)
   if(map) map.getContainer().focus({preventScroll:true});
   startTimer();
@@ -892,26 +915,24 @@ function lockAnswer(){
 function reveal(hasGuess){
   phase = "revealed";
   document.getElementById("lockBtn").disabled = true;
-  const ptsArr = [current.lat, current.lng];
   let km = null, pts = 0, label = "TIDAK MENEBAK 😅";
 
   if(hasGuess && guessLatLng){
     const g = [guessLatLng.lat, guessLatLng.lng];
-    const r = distanceToCountry(g, current);
-    km = r.km;
+    km = haversineKm(g, target);
     const s = scoreFor(km); pts = s.pts; label = s.label;
     score += pts;
 
-    // Pin jawaban asli di titik wilayah terdekat dari tebakan
-    answerMarker = L.marker(r.point,{icon:pinIcon("answer","🏁")}).addTo(map)
-      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Jarakmu: <b>"+fmtKm(km)+"</b><br>Skor: <b>+"+pts+"</b>").openPopup();
-    line = L.polyline([g, r.point],{color:"#ffb020",weight:4,dashArray:"8 8"}).addTo(map);
+    // Pin target ronde ini (acak di wilayah negara) + garis dari tebakan
+    answerMarker = L.marker(target,{icon:pinIcon("answer","🏁")}).addTo(map)
+      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Titik target ronde ini<br>Jarakmu: <b>"+fmtKm(km)+"</b><br>Skor: <b>+"+pts+"</b>",{autoPan:false}).openPopup();
+    line = L.polyline([g, target],{color:"#ffb020",weight:4,dashArray:"8 8"}).addTo(map);
     document.getElementById("distTxt").textContent = fmtKm(km);
-    map.flyToBounds(L.latLngBounds([g, r.point]).pad(0.35),{duration:1});
+    if(map){ map.stop(); map.flyToBounds(L.latLngBounds([g, target]).pad(0.35),{duration:0.8}); }
   } else {
-    answerMarker = L.marker(ptsArr,{icon:pinIcon("miss","🏁")}).addTo(map)
-      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Kamu tidak menebak!<br>Skor: <b>0</b>").openPopup();
-    map.flyTo([current.lat,current.lng], Math.max(map.getZoom(),4),{duration:1});
+    answerMarker = L.marker(target,{icon:pinIcon("miss","🏁")}).addTo(map)
+      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Kamu tidak menebak!<br>Skor: <b>0</b>",{autoPan:false}).openPopup();
+    if(map){ map.stop(); map.flyTo(target, Math.max(map.getZoom(),4),{duration:0.8}); }
   }
 
   results.push({name:current.name, flag:current.flag, code:current.code, km:km, pts:pts});
@@ -919,8 +940,8 @@ function reveal(hasGuess){
 
   document.getElementById("resultTitle").textContent = label;
   document.getElementById("resultBody").innerHTML = hasGuess
-    ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ternyata di sini!<br>Jarak tebakanmu: <span class='big'>"+fmtKm(km)+"</span>"
-    : flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ada di pin bendera 🏁<br>Waktu habis — klik lebih cepat ya!";
+    ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ada di sekitar titik target 🏁<br>Jarak tebakanmu: <span class='big'>"+fmtKm(km)+"</span>"
+    : flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ada di pin target 🏁<br>Waktu habis — klik lebih cepat ya!";
   document.getElementById("resultPts").textContent = "+"+pts+" poin ⭐";
   document.getElementById("resultCard").style.display = "block";
   document.getElementById("instruction").innerHTML = "Lihat garis oranye itu — sejauh itu tebakanmu! Tekan <b>SPASI</b> buat lanjut. 📏";
@@ -940,10 +961,10 @@ function showEnd(){
   const avg = guessed.length ? guessed.reduce((a,r)=>a+r.km,0)/guessed.length : null;
   const nearest = guessed.length ? Math.min(...guessed.map(r=>r.km)) : null;
   let rank, sub;
-  if(score>=12000){ rank="Master Peta 🗺️🏆"; sub="Luar biasa! Kamu hampir tidak pernah nyasar!"; }
-  else if(score>=8000){ rank="Penjelajah Hebat ✈️"; sub="Pengetahuan geografimu mantap!"; }
-  else if(score>=5000){ rank="Tukang Jalan-Jalan 🧳"; sub="Lumayan! Sedikit lagi jadi Master Peta."; }
-  else if(score>=2500){ rank="Butuh Jalan-Jalan 😅"; sub="Sering-sering lihat peta dunia ya!"; }
+  if(score>=4000){ rank="Master Peta 🗺️🏆"; sub="Luar biasa! Kamu hampir tidak pernah nyasar!"; }
+  else if(score>=3000){ rank="Penjelajah Hebat ✈️"; sub="Pengetahuan geografimu mantap!"; }
+  else if(score>=2000){ rank="Tukang Jalan-Jalan 🧳"; sub="Lumayan! Sedikit lagi jadi Master Peta."; }
+  else if(score>=1000){ rank="Butuh Jalan-Jalan 😅"; sub="Sering-sering lihat peta dunia ya!"; }
   else { rank="Tukang Nyasar 😵‍💫"; sub="Yuk keliling dunia dulu pakai peta!"; }
 
   const prevBest = getBest(mode);

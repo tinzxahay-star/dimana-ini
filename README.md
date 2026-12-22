@@ -34,11 +34,11 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di dalam app (mode
 
 - **Gerbang download**: layar awal bergaya landing page (hero biru laut, tombol install, panduan Android/iPhone/Windows, dan daftar fitur); lobby hanya terbuka setelah app di-install (mode standalone) atau file dibuka langsung dari perangkat
 - **Lobby** untuk memilih wilayah: **Seluruh Dunia** atau satu benua (**Asia, Eropa, Amerika, Afrika, Oceania**) — jumlah negaranya ditampilkan di tiap pilihan
-- **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan)
+- **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan); nama negara tampil dalam **bahasa Inggris** agar cocok dengan peta dunia
 - **Rekor per mode** tersimpan di perangkat (localStorage) dan tampil di kartu lobby
-- **15 ronde**, masing-masing **30 detik**; timer berhenti saat tab tidak aktif dan tidak melar saat browser lambat
-- Skor berbasis **jarak** (dihitung dengan rumus haversine)
-- Mendukung **negara kepulauan / negara luas**: jarak dihitung ke titik terdekat di dalam wilayah negara, jadi klik di pulau mana pun di Indonesia tetap dinilai dekat
+- **5 ronde**, masing-masing **30 detik**; timer berhenti saat tab tidak aktif dan tidak melar saat browser lambat
+- Skor berbasis **jarak** (dihitung dengan rumus haversine) ke **titik target acak** di dalam wilayah negara
+- **Titik target tidak selalu ibu kota**: tiap ronde satu titik di wilayah negara dipilih acak, dan poin mengikuti jarak tebakan ke titik itu
 - **Bisa dimainkan tanpa mouse**: tekan `SPASI` untuk menaruh pin di tengah peta, geser peta dengan tombol panah, tekan `SPASI` lagi untuk menjawab
 - Tombol **🏠 Lobby** (atau `Esc`) untuk keluar dari permainan kapan saja, plus **Kembali ke Lobby** di layar akhir
 - Mendukung **zoom 2 jari** di HP dan tata letak responsif (lobby bisa di-scroll di layar kecil)
@@ -82,7 +82,7 @@ Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTM
 5. Tekan **KUNCI JAWABAN** (atau `SPASI`) untuk menjawab.
 6. Pin jawaban asli muncul, dihubungkan garis oranye sepanjang selisih tebakanmu.
 7. Tekan **RONDE BERIKUTNYA** (atau `SPASI`) untuk lanjut.
-8. Setelah 15 ronde: **MAIN LAGI** (mode sama) atau **KEMBALI KE LOBBY** (ganti benua).
+8. Setelah 5 ronde: **MAIN LAGI** (mode sama) atau **KEMBALI KE LOBBY** (ganti benua).
 
 ### Kontrol Keyboard
 
@@ -95,32 +95,39 @@ Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTM
 
 ## 🏆 Penilaian
 
-Skor tiap ronde berdasarkan jarak tebakan ke negara yang benar:
+Skor tiap ronde berdasarkan jarak tebakan ke **titik target** ronde itu (titik acak di dalam wilayah negara, bukan selalu ibu kota):
 
-| Jarak | Poin | Label |
-| --- | --- | --- |
-| < 100 km | 1000 | SEMPURNA! 🎉 |
-| < 500 km | 800 | KEREN BANGET! 🔥 |
-| < 1500 km | 500 | BAGUS! 👍 |
-| < 3000 km | 250 | LUMAYAN 😅 |
-| ≥ 3000 km | 100 | JAUH BANGET 😵 |
+| Jarak | Poin |
+| --- | --- |
+| ≤ 80 km | 1000 (SEMPURNA! 🎉) |
+| 100 km | 985 |
+| 500 km | 724 |
+| 1000 km | 493 |
+| 1500 km | 335 |
+| 2500 km | 155 |
+| ≥ 4000 km | 50 |
+
+Di atas 80 km poin turun mulus mengikuti rumus `1000 × e^(-(km-80)/1300)` (minimum 50). Label hasil: < 400 km KEREN BANGET, < 1200 km BAGUS, < 2500 km LUMAYAN, sisanya JAUH BANGET.
 
 Tidak menjawab / waktu habis = **0 poin**.
 
-Pangkat akhir berdasarkan skor total:
+Pangkat akhir berdasarkan skor total (maksimal 5000 dari 5 ronde):
 
 | Skor | Pangkat |
 | --- | --- |
-| ≥ 12000 | Master Peta 🗺️🏆 |
-| ≥ 8000 | Penjelajah Hebat ✈️ |
-| ≥ 5000 | Tukang Jalan-Jalan 🧳 |
-| ≥ 2500 | Butuh Jalan-Jalan 😅 |
-| < 2500 | Tukang Nyasar 😵‍💫 |
+| ≥ 4000 | Master Peta 🗺️🏆 |
+| ≥ 3000 | Penjelajah Hebat ✈️ |
+| ≥ 2000 | Tukang Jalan-Jalan 🧳 |
+| ≥ 1000 | Butuh Jalan-Jalan 😅 |
+| < 1000 | Tukang Nyasar 😵‍💫 |
 
 ## 🔄 Update Terbaru
 
+- **5 ronde per game** (sebelumnya 15), **nama negara dalam bahasa Inggris** agar cocok dengan label peta dunia, dan **pin target acak** di wilayah negara (bukan selalu ibu kota) dengan poin yang turun mulus mengikuti jarak ke pin itu.
+- **Gameplay lebih halus**: pin tebakan tidak berkedip saat dipasang ulang, ada animasi pin & kartu hasil, bendera ronde berikutnya dimuat lebih dulu, dan animasi peta tidak saling tabrak.
+- **Rekor direset** karena format permainan berubah (kunci localStorage baru `dimana-ini-best-v2-`).
+- **Service worker v9** agar perubahan langsung terpakai.
 - **Panduan install Android diperjelas**: dialog “Izin sensitif terdeteksi: Notifikasi” dari Android dijelaskan sebagai peringatan bawaan paket WebAPK (bukan permintaan dari game), plus cara melanjutkan install dan mematikan izin notifikasi app.
-- **Service worker v8** agar panduan terbaru langsung terpakai.
 - **Perbaikan install**: setelah menekan Install, game tidak lagi terbuka otomatis di tab browser. Muncul pesan “App sudah terpasang” + panduan mencari ikonnya (layar utama, atau daftar aplikasi kalau belum terlihat). Game tetap hanya terbuka dari app yang sudah di-install (standalone).
 - **Service worker v7** agar versi terbaru langsung terpakai.
 - **Tampilan download dirombak** mengikuti gaya landing page: hero biru laut dengan gelombang, judul besar, tombol install putih, tombol panduan install, menu ☰, lalu bagian putih berisi fitur game dan panduan per perangkat.
@@ -163,9 +170,10 @@ Semua data ada di dalam file HTML sebagai array JavaScript:
   points:[[-6.2,106.8],[3.6,98.7], ...] }
 ```
 
-- `code` → kode negara 2 huruf untuk gambar bendera (flagcdn.com)
-- `lat`/`lng` → titik pusat, dipakai untuk pin jawaban saat waktu habis
-- `points` → daftar titik di dalam wilayah negara; jarak tebakan diukur ke titik **terdekat**
+- `code` → kode negara 2 huruf untuk gambar bendera (flagcdn.com) dan nama Inggris
+- `name` → nama di data (dipakai sebagai fallback kalau nama Inggris tidak tersedia)
+- `lat`/`lng` → titik pusat, dipakai kalau negara tidak punya `points`
+- `points` → daftar titik referensi di dalam wilayah negara; tiap ronde satu titik dipilih **acak** sebagai titik target, lalu skor dihitung dari jarak tebakan ke titik itu
 - `benua` → filter mode (`asia`, `eropa`, `amerika`, `afrika`, `oceania`)
 
 Menambah negara cukup menambahkan objek baru ke array `COUNTRIES` atau `EXTRA_COUNTRIES`.
