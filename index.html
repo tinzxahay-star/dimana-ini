@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Dimana ini? — Game Tebak Peta</title>
+<meta name="description" content="Game tebak lokasi negara di peta dunia: lihat bendera, taruh pin, makin dekat makin tinggi skormu.">
+<meta name="author" content="TINZX">
+<meta name="application-name" content="Dimana ini?">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com https://flagcdn.com https://*.arcgisonline.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://flagcdn.com https://*.arcgisonline.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#08233f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dimana ini?">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:#061627;color:#fff}
+  #map{position:absolute;inset:0;background:#cfe5c0;z-index:1}
+  #map:focus{outline:none}
+  .leaflet-container{background:#cfe5c0;font-family:inherit}
+  button{font-family:inherit;cursor:pointer;border:none}
+  button:disabled{opacity:.45;cursor:not-allowed}
+
+  /* ---------- HUD ATAS ---------- */
+  #hud{position:absolute;top:0;left:0;right:0;z-index:1000;pointer-events:none;padding:10px 10px 0;padding-top:calc(10px + env(safe-area-inset-top))}
+  #flagPanel{background:linear-gradient(135deg,rgba(6,24,43,.96),rgba(10,52,94,.96));border:1px solid rgba(96,180,255,.45);
+    border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px 14px 12px;max-width:640px;margin:0 auto;pointer-events:auto}
+  #flagRow{display:flex;align-items:center;justify-content:center;gap:12px}
+  #flagEmoji{font-size:52px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+  #flagImg{width:92px;height:62px;object-fit:contain;padding:2px;border-radius:10px;border:2px solid rgba(255,255,255,.75);
+    box-shadow:0 6px 16px rgba(0,0,0,.5);flex-shrink:0;background:#fff}
+  .inlineFlag{height:17px;width:auto;border-radius:3px;vertical-align:-3px;margin-right:5px;border:1px solid rgba(255,255,255,.6)}
+  #countryName{font-size:26px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#fff;line-height:1.05}
+  #countryHint{font-size:12px;color:#8fd0ff;font-weight:600;letter-spacing:.5px}
+  #statsRow{display:flex;gap:8px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:800}
+  .stat span{color:#ffd84d}
+  .quitStat{background:rgba(255,90,90,.16);border-color:rgba(255,120,120,.38);color:#ffd0d0;pointer-events:auto}
+  .quitStat:hover{background:rgba(255,90,90,.32)}
+  #timerWrap{height:8px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:10px;overflow:hidden}
+  #timerBar{height:100%;width:100%;background:linear-gradient(90deg,#2ee66b,#a6f750);border-radius:99px;transition:width .1s linear}
+  #timerBar.low{background:linear-gradient(90deg,#ff4757,#ff8b3d)}
+  #timerText{text-align:center;font-size:12px;font-weight:800;color:#bfe3ff;margin-top:4px;letter-spacing:1px}
+  #timerText.low{color:#ff7b7b}
+
+  /* ---------- PANEL BAWAH ---------- */
+  #bottomPanel{position:absolute;left:0;right:0;bottom:0;z-index:1000;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #instruction{background:rgba(6,24,43,.92);border:1px solid rgba(96,180,255,.4);border-radius:14px;padding:9px 16px;
+    font-size:14px;font-weight:700;text-align:center;max-width:560px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #instruction b{color:#ffd84d}
+  #lockBtn{background:linear-gradient(135deg,#ffb020,#ff7b1c);color:#231300;font-size:18px;font-weight:900;letter-spacing:1px;
+    padding:15px 38px;border-radius:999px;box-shadow:0 8px 22px rgba(255,140,0,.45);pointer-events:auto;transition:transform .1s}
+  #lockBtn:not(:disabled):hover{transform:scale(1.05)}
+  #lockBtn:not(:disabled):active{transform:scale(.97)}
+  #nextBtn{background:linear-gradient(135deg,#22c55e,#0ea968);color:#fff;font-size:17px;font-weight:900;letter-spacing:1px;
+    padding:14px 36px;border-radius:999px;box-shadow:0 8px 22px rgba(34,197,94,.45);pointer-events:auto;display:none}
+  #nextBtn:hover{transform:scale(1.05)}
+
+  /* Kartu hasil */
+  #resultCard{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:1100;width:min(92vw,430px);
+    background:linear-gradient(160deg,#08233f,#0b3d68);border:2px solid #ffd84d;border-radius:20px;padding:16px 18px;
+    text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none;max-height:calc(100dvh - 250px);overflow-y:auto}
+  #resultCard h3{font-size:22px;color:#ffd84d;letter-spacing:.5px}
+  #resultCard p{font-size:14px;color:#cfe9ff;margin-top:5px;line-height:1.45}
+  #resultCard .big{font-size:19px;font-weight:900;color:#fff}
+  #resultCard .pts{font-size:26px;font-weight:900;color:#2ee66b}
+
+  /* Pin kustom (divIcon) */
+  .pin{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;
+    border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+  .pin span{transform:rotate(45deg);font-size:17px}
+  .pin.guess{background:#2563eb}
+  .pin.answer{background:#16a34a}
+  .pin.miss{background:#dc2626}
+  .leaflet-popup-content-wrapper{background:#08233f;color:#fff;border-radius:14px;border:1px solid #60b4ff}
+  .leaflet-popup-tip{background:#08233f}
+  .leaflet-popup-content{font-size:14px;text-align:center;line-height:1.5}
+  .leaflet-popup-content b{color:#ffd84d}
+  .leaflet-control-zoom a{background:#08233f!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
+
+  /* ---------- LAYAR AWAL & AKHIR ---------- */
+  .overlay{position:absolute;inset:0;z-index:2000;display:flex;justify-content:center;padding:16px;
+    background:radial-gradient(1000px 600px at 50% -10%,#14508c 0%,#08233f 55%,#04101f 100%);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .overlay.hidden{display:none}
+  .card{width:min(94vw,620px);text-align:center;animation:pop .35s ease;margin:auto}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .globe{font-size:72px;animation:bounce 1.6s ease-in-out infinite;display:inline-block}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  h1{font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:1px;line-height:1.08;margin:8px 0 6px;
+    background:linear-gradient(90deg,#7dd3fc,#fff,#ffd84d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{color:#a8d4f5;font-size:15px;line-height:1.5;margin-bottom:18px}
+  .modeTitle{font-size:13px;font-weight:900;letter-spacing:2px;color:#8fd0ff;margin-bottom:10px}
+  #modeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:540px;margin:0 auto 14px}
+  .modeCard{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 13px;
+    background:rgba(255,255,255,.07);color:#dbeafe;border:2px solid rgba(255,255,255,.16);border-radius:16px;transition:all .15s}
+  .modeCard:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+  .modeCard .mcEmoji{font-size:24px;line-height:1;flex-shrink:0}
+  .modeCard .mcMain{display:flex;flex-direction:column;min-width:0}
+  .modeCard .mcName{font-size:14px;font-weight:900;color:#fff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modeCard .mcCount{font-size:11px;font-weight:700;color:#8fd0ff;margin-top:1px}
+  .modeCard .mcBest{display:none;font-size:10.5px;font-weight:800;color:#ffd84d;margin-top:2px}
+  .modeCard.hasBest .mcBest{display:block}
+  .modeCard .mcCheck{position:absolute;top:7px;right:9px;display:none;font-size:14px;font-weight:900}
+  .modeCard.active{background:linear-gradient(135deg,#ffb020,#ff7b1c);border-color:#ffd84d;box-shadow:0 6px 18px rgba(255,140,0,.4)}
+  .modeCard.active .mcName,.modeCard.active .mcBest{color:#231300}
+  .modeCard.active .mcCount{color:#5b3a00}
+  .modeCard.active .mcCheck{display:block}
+  .modeCard[data-mode="dunia"]{grid-column:1/-1;padding:13px 16px}
+  .modeCard[data-mode="dunia"] .mcEmoji{font-size:30px}
+  #lobbySummary{font-size:12.5px;font-weight:700;color:#a8d4f5;margin:0 0 14px}
+  #lobbySummary b{color:#ffd84d}
+  .bigBtn{background:linear-gradient(135deg,#ffb020,#ff7b1c);color:#231300;font-size:21px;font-weight:900;letter-spacing:1.5px;
+    padding:17px 52px;border-radius:999px;box-shadow:0 12px 30px rgba(255,140,0,.5);transition:transform .12s}
+  .bigBtn:hover{transform:scale(1.06)}
+  .bigBtn:active{transform:scale(.96)}
+  .installBtn{background:rgba(255,255,255,.08);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
+    padding:11px 22px;font-size:14px;font-weight:800;margin-top:14px;transition:all .15s;display:none}
+  .installBtn:hover{background:rgba(255,255,255,.18)}
+  .installHint{margin-top:10px;font-size:12px;color:#8fd0ff;line-height:1.6;display:none}
+  .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .lobbyBtn{background:rgba(255,255,255,.09);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
+    padding:12px 26px;font-size:14px;font-weight:800;transition:all .15s}
+  .lobbyBtn:hover{background:rgba(255,255,255,.18)}
+  .howto{margin-top:20px;font-size:13px;color:#9fc7e8;line-height:1.7}
+  .howto b{color:#ffd84d}
+  .credit{margin-top:14px;font-size:12px;font-weight:700;letter-spacing:2px;color:#8fd0ff}
+  .credit b{color:#ffd84d;letter-spacing:3px}
+  .finalStats{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
+  .finalStat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 18px;min-width:118px}
+  .finalStat .v{font-size:24px;font-weight:900;color:#ffd84d}
+  .finalStat .l{font-size:11px;letter-spacing:1px;color:#a8d4f5;font-weight:800;margin-top:3px}
+  #rankText{font-size:clamp(24px,6vw,34px);font-weight:900;color:#fff;margin:10px 0 2px}
+  #rankSub{color:#a8d4f5;font-size:14px;margin-bottom:18px}
+  #historyList{max-height:190px;overflow-y:auto;margin:6px auto 18px;width:min(92vw,420px);text-align:left;font-size:13px}
+  #historyList div{display:flex;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:10px;padding:7px 12px;margin-bottom:5px}
+  #historyList b{color:#7dd3fc}
+  @media (max-width:520px){
+    #flagEmoji{font-size:42px}#flagImg{width:68px;height:47px}#countryName{font-size:20px}
+    #lockBtn{font-size:16px;padding:14px 28px;width:min(92vw,380px)}
+    #resultCard{bottom:118px}
+  }
+  @media (max-width:380px){ #modeGrid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<!-- HUD -->
+<div id="hud" style="display:none">
+  <div id="flagPanel">
+    <div id="flagRow">
+      <img id="flagImg" src="https://flagcdn.com/w320/id.png" alt="Bendera negara">
+      <div>
+        <div id="countryName">INDONESIA</div>
+        <div id="countryHint">Klik di peta letak negara ini! 👇</div>
+      </div>
+    </div>
+    <div id="statsRow">
+      <div class="stat">🎮 Ronde <span id="roundTxt">1/15</span></div>
+      <div class="stat">⭐ Skor <span id="scoreTxt">0</span></div>
+      <div class="stat">📏 Jarak <span id="distTxt">—</span></div>
+      <button class="stat quitStat" id="quitBtn" title="Keluar ke lobby">🏠 Lobby</button>
+    </div>
+    <div id="timerWrap"><div id="timerBar"></div></div>
+    <div id="timerText">⏱️ 30 detik</div>
+  </div>
+</div>
+
+<!-- Hasil ronde -->
+<div id="resultCard">
+  <h3 id="resultTitle">SEMPURNA! 🎉</h3>
+  <p id="resultBody"></p>
+  <p class="pts" id="resultPts">+1000 poin</p>
+</div>
+
+<!-- Panel bawah -->
+<div id="bottomPanel" style="display:none">
+  <div id="instruction">🗺️ <b>Klik peta</b> buat naruh pin, atau tekan <b>SPASI</b> buat pin di tengah peta!</div>
+  <button id="lockBtn" disabled>🔒 KUNCI JAWABAN (SPASI)</button>
+  <button id="nextBtn">RONDE BERIKUTNYA ➜</button>
+</div>
+
+<!-- LAYAR AWAL -->
+<div class="overlay" id="startScreen">
+  <div class="card">
+    <div class="globe">🌍</div>
+    <h1>DIMANA<br>INI?</h1>
+    <p class="subtitle">Lihat benderanya, tebak letaknya di peta dunia!<br><b style="color:#ffd84d"><span id="totalCountries">198</span> negara di dunia — tidak ada yang mengulang!</b><br>Makin dekat tebakanmu, makin besar skormu. 🏆</p>
+    <div class="modeTitle">— PILIH BENUA ATAU SELURUH DUNIA —</div>
+    <div id="modeGrid"></div>
+    <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
+    <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
+    <button class="installBtn" id="installBtn">📲 INSTALL KE HP / WINDOWS</button>
+    <p class="installHint" id="installHint"></p>
+    <p class="howto">⏱️ 15 ronde &bull; 30 detik per ronde<br>
+    🎯 &lt;100 km = <b>1000 poin</b> &bull; &lt;500 km = <b>800 poin</b> &bull; &lt;1500 km = <b>500</b><br>
+    ⌨️ Tanpa mouse? Tekan <b>SPASI</b> buat pin di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab!<br>
+    📱 Bisa zoom pakai 2 jari di HP</p>
+    <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
+  </div>
+</div>
+
+<!-- LAYAR AKHIR -->
+<div class="overlay hidden" id="endScreen">
+  <div class="card">
+    <div class="globe">🏆</div>
+    <h1>GAME SELESAI!</h1>
+    <div class="finalStats">
+      <div class="finalStat"><div class="v" id="finalScore">0</div><div class="l">SKOR TOTAL ⭐</div></div>
+      <div class="finalStat"><div class="v" id="finalAvg">—</div><div class="l">RATA-RATA JARAK 📏</div></div>
+      <div class="finalStat"><div class="v" id="finalNear">—</div><div class="l">PALING DEKAT 🎯</div></div>
+    </div>
+    <div id="rankText">Master Peta 🗺️</div>
+    <div id="rankSub">Luar biasa!</div>
+    <div id="historyList"></div>
+    <div class="endBtns">
+      <button class="bigBtn" id="againBtn">🔄 MAIN LAGI</button>
+      <button class="lobbyBtn" id="lobbyBtn">🏠 KEMBALI KE LOBBY</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>
+/* ================= DATA NEGARA =================
+   points = titik-titik di dalam wilayah negara (untuk negara kepulauan/negara besar,
+   klik di pulau mana pun akan dinilai dekat). Jarak = jarak ke titik terdekat. */
+const COUNTRIES = [
+  // ---- ASIA ----
+  {name:"Indonesia",flag:"🇮🇩",code:"id",benua:"asia",lat:-2.5,lng:118,points:[[-6.2,106.8],[3.6,98.7],[-7.8,110.4],[-8.65,115.2],[-1.2,116.4],[0.9,109.3],[-1.5,120.4],[-4.0,136.0],[-1.8,141.0],[-3.0,102.3]]},
+  {name:"Jepang",flag:"🇯🇵",code:"jp",benua:"asia",lat:36.2,lng:138.2,points:[[35.68,139.69],[34.69,135.5],[33.6,130.4],[43.06,141.35],[38.27,140.87]]},
+  {name:"Malaysia",flag:"🇲🇾",code:"my",benua:"asia",lat:4.2,lng:102,points:[[3.14,101.69],[1.55,103.8],[5.98,116.07],[1.28,110.35]]},
+  {name:"Thailand",flag:"🇹🇭",code:"th",benua:"asia",lat:15.9,lng:101,points:[[13.76,100.5],[18.79,98.98],[7.01,100.47],[16.43,102.83]]},
+  {name:"Vietnam",flag:"🇻🇳",code:"vn",benua:"asia",lat:14.1,lng:108.3,points:[[21.03,105.85],[16.05,108.22],[10.82,106.63],[12.24,109.19]]},
+  {name:"Filipina",flag:"🇵🇭",code:"ph",benua:"asia",lat:12.9,lng:121.8,points:[[14.6,121],[10.3,123.9],[7.07,125.6],[16.4,120.8]]},
+  {name:"Singapura",flag:"🇸🇬",code:"sg",benua:"asia",lat:1.35,lng:103.82,points:[[1.35,103.82]]},
+  {name:"Korea Selatan",flag:"🇰🇷",code:"kr",benua:"asia",lat:36.5,lng:127.9,points:[[37.57,126.98],[35.18,129.08],[36.35,127.44]]},
+  {name:"Tiongkok",flag:"🇨🇳",code:"cn",benua:"asia",lat:33,lng:106,points:[[39.9,116.4],[31.23,121.47],[23.13,113.26],[30.57,104.07],[43.8,87.6]]},
+  {name:"India",flag:"🇮🇳",code:"in",benua:"asia",lat:21,lng:78.5,points:[[28.61,77.21],[19.08,72.88],[13.08,80.27],[22.57,88.36],[26.14,91.73]]},
+  {name:"Pakistan",flag:"🇵🇰",code:"pk",benua:"asia",lat:30.4,lng:69.3,points:[[33.73,73.04],[24.86,67],[31.55,74.34]]},
+  {name:"Arab Saudi",flag:"🇸🇦",code:"sa",benua:"asia",lat:24.6,lng:45,points:[[24.71,46.68],[21.49,39.19],[26.43,49.98]]},
+  {name:"Turki",flag:"🇹🇷",code:"tr",benua:"asia",lat:39,lng:35.2,points:[[41.01,28.98],[39.93,32.86],[38.42,27.14],[36.88,30.7]]},
+  {name:"Nepal",flag:"🇳🇵",code:"np",benua:"asia",lat:28.4,lng:84.1,points:[[27.71,85.32],[28.2,83.98]]},
+  {name:"Mongolia",flag:"🇲🇳",code:"mn",benua:"asia",lat:46.9,lng:103.8,points:[[47.92,106.92],[46.3,102.8]]},
+  // ---- EROPA ----
+  {name:"Perancis",flag:"🇫🇷",code:"fr",benua:"eropa",lat:46.6,lng:2.5,points:[[48.86,2.35],[45.76,4.84],[43.6,7.07],[48.57,7.75]]},
+  {name:"Jerman",flag:"🇩🇪",code:"de",benua:"eropa",lat:51.2,lng:10.4,points:[[52.52,13.4],[48.14,11.58],[50.11,8.68],[53.55,9.99]]},
+  {name:"Inggris Raya",flag:"🇬🇧",code:"gb",benua:"eropa",lat:54,lng:-2.6,points:[[51.51,-0.13],[53.48,-2.24],[55.95,-3.19],[52.48,-1.9],[50.72,-3.5]]},
+  {name:"Italia",flag:"🇮🇹",code:"it",benua:"eropa",lat:42.8,lng:12.8,points:[[41.9,12.5],[45.46,9.19],[40.85,14.27],[43.77,11.25],[39.22,9.09]]},
+  {name:"Spanyol",flag:"🇪🇸",code:"es",benua:"eropa",lat:40.5,lng:-3.7,points:[[40.42,-3.7],[41.39,2.17],[37.39,-5.99],[39.47,-0.38]]},
+  {name:"Portugal",flag:"🇵🇹",code:"pt",benua:"eropa",lat:39.6,lng:-8.2,points:[[38.72,-9.14],[41.16,-8.63]]},
+  {name:"Belanda",flag:"🇳🇱",code:"nl",benua:"eropa",lat:52.1,lng:5.3,points:[[52.37,4.9],[51.92,4.48],[53.22,5.79]]},
+  {name:"Norwegia",flag:"🇳🇴",code:"no",benua:"eropa",lat:61,lng:9,points:[[59.91,10.75],[60.39,5.32],[63.43,10.4],[69.68,18.94]]},
+  {name:"Swedia",flag:"🇸🇪",code:"se",benua:"eropa",lat:62,lng:15,points:[[59.33,18.07],[57.71,11.97],[63.18,14.64]]},
+  {name:"Yunani",flag:"🇬🇷",code:"gr",benua:"eropa",lat:39.1,lng:21.8,points:[[37.98,23.73],[40.64,22.94],[35.34,25.18],[38.25,21.73]]},
+  {name:"Islandia",flag:"🇮🇸",code:"is",benua:"eropa",lat:65,lng:-18.7,points:[[64.15,-21.94],[65.69,-18.71]]},
+  {name:"Rusia",flag:"🇷🇺",code:"ru",benua:"eropa",lat:58,lng:60,points:[[55.76,37.62],[59.94,30.31],[56.84,60.65],[62,110],[66,175]]},
+  // ---- AMERIKA ----
+  {name:"Amerika Serikat",flag:"🇺🇸",code:"us",benua:"amerika",lat:39.8,lng:-98.6,points:[[40.71,-74],[34.05,-118.24],[41.88,-87.63],[29.76,-95.37],[39.74,-104.99],[47.6,-122.33],[25.76,-80.19],[61.22,-149.9]]},
+  {name:"Kanada",flag:"🇨🇦",code:"ca",benua:"amerika",lat:57,lng:-106,points:[[43.65,-79.38],[49.28,-123.12],[53.55,-113.49],[45.42,-75.7],[58.7,-94.7]]},
+  {name:"Meksiko",flag:"🇲🇽",code:"mx",benua:"amerika",lat:23.6,lng:-102.6,points:[[19.43,-99.13],[25.69,-100.32],[20.67,-103.35],[21.16,-86.85]]},
+  {name:"Brasil",flag:"🇧🇷",code:"br",benua:"amerika",lat:-14.2,lng:-51.9,points:[[-23.55,-46.63],[-22.91,-43.17],[-15.78,-47.93],[-3.73,-38.52],[-8.05,-34.88],[-30.03,-51.23],[-1.46,-48.49]]},
+  {name:"Argentina",flag:"🇦🇷",code:"ar",benua:"amerika",lat:-38.4,lng:-63.6,points:[[-34.6,-58.38],[-31.42,-64.18],[-32.95,-68.85],[-41.13,-71.3]]},
+  {name:"Chili",flag:"🇨🇱",code:"cl",benua:"amerika",lat:-35.7,lng:-71.5,points:[[-33.45,-70.67],[-36.83,-73.05],[-23.65,-70.4],[-27.36,-70.33]]},
+  {name:"Peru",flag:"🇵🇪",code:"pe",benua:"amerika",lat:-9.2,lng:-75,points:[[-12.05,-77.04],[-8.11,-79.03],[-13.53,-71.97]]},
+  {name:"Kolombia",flag:"🇨🇴",code:"co",benua:"amerika",lat:4.6,lng:-74.1,points:[[4.71,-74.07],[6.25,-75.57],[10.42,-75.55]]},
+  {name:"Venezuela",flag:"🇻🇪",code:"ve",benua:"amerika",lat:6.4,lng:-66.6,points:[[10.48,-66.9],[8.6,-71.14]]},
+  {name:"Kuba",flag:"🇨🇺",code:"cu",benua:"amerika",lat:21.5,lng:-77.8,points:[[23.11,-82.37],[21.5,-77.78],[20.02,-75.21]]},
+  // ---- AFRIKA ----
+  {name:"Mesir",flag:"🇪🇬",code:"eg",benua:"afrika",lat:26.8,lng:30.8,points:[[30.04,31.24],[25.69,32.64],[27.18,33.81],[22.9,31.2]]},
+  {name:"Nigeria",flag:"🇳🇬",code:"ng",benua:"afrika",lat:9.1,lng:8.7,points:[[9.08,8.68],[6.46,3.4],[12.0,8.5]]},
+  {name:"Afrika Selatan",flag:"🇿🇦",code:"za",benua:"afrika",lat:-29,lng:25,points:[[-26.2,28.05],[-33.92,18.42],[-29.85,31.02]]},
+  {name:"Kenya",flag:"🇰🇪",code:"ke",benua:"afrika",lat:0.02,lng:37.9,points:[[-1.29,36.82],[0.31,37.3],[4.0,39.65]]},
+  {name:"Ethiopia",flag:"🇪🇹",code:"et",benua:"afrika",lat:9.1,lng:40.5,points:[[8.98,38.79],[11.6,37.4]]},
+  {name:"Maroko",flag:"🇲🇦",code:"ma",benua:"afrika",lat:31.8,lng:-7.1,points:[[33.99,-6.85],[31.63,-8.01],[34.68,-1.91]]},
+  {name:"Aljazair",flag:"🇩🇿",code:"dz",benua:"afrika",lat:28,lng:1.7,points:[[36.75,3.06],[31.91,5.32],[25.0,9.5]]},
+  {name:"Madagaskar",flag:"🇲🇬",code:"mg",benua:"afrika",lat:-18.8,lng:46.9,points:[[-18.91,47.54],[-21.46,47.52],[-16.0,49.0]]},
+  {name:"Tanzania",flag:"🇹🇿",code:"tz",benua:"afrika",lat:-6.4,lng:34.9,points:[[-6.79,39.28],[-3.37,36.68]]},
+  {name:"Ghana",flag:"🇬🇭",code:"gh",benua:"afrika",lat:7.9,lng:-1.2,points:[[5.6,-0.19],[8.48,-1.22]]},
+  // ---- OCEANIA ----
+  {name:"Australia",flag:"🇦🇺",code:"au",benua:"oceania",lat:-25.3,lng:133.8,points:[[-33.87,151.21],[-31.95,115.86],[-12.46,130.84],[-27.47,153.03],[-37.81,144.96],[-42.88,147.33]]},
+  {name:"Selandia Baru",flag:"🇳🇿",code:"nz",benua:"oceania",lat:-41.8,lng:172.8,points:[[-36.85,174.76],[-41.29,174.78],[-43.53,172.64],[-45.87,170.5]]},
+  {name:"Papua Nugini",flag:"🇵🇬",code:"pg",benua:"oceania",lat:-6.3,lng:144,points:[[-9.44,147.18],[-5.2,145.8]]},
+  {name:"Fiji",flag:"🇫🇯",code:"fj",benua:"oceania",lat:-17.7,lng:178.1,points:[[-18.14,178.44],[-16.6,177.4]]}
+];
+
+// ---- SEMUA NEGARA LAINNYA DI DUNIA ----
+const EXTRA_COUNTRIES = [
+  {name:"Afghanistan",flag:"🇦🇫",code:"af",benua:"asia",lat:34.53,lng:69.17,points:[[34.53,69.17]]},
+  {name:"Armenia",flag:"🇦🇲",code:"am",benua:"asia",lat:40.18,lng:44.51,points:[[40.18,44.51]]},
+  {name:"Azerbaijan",flag:"🇦🇿",code:"az",benua:"asia",lat:40.41,lng:49.87,points:[[40.41,49.87]]},
+  {name:"Bahrain",flag:"🇧🇭",code:"bh",benua:"asia",lat:26.23,lng:50.58,points:[[26.23,50.58]]},
+  {name:"Bangladesh",flag:"🇧🇩",code:"bd",benua:"asia",lat:23.81,lng:90.41,points:[[23.81,90.41]]},
+  {name:"Bhutan",flag:"🇧🇹",code:"bt",benua:"asia",lat:27.47,lng:89.59,points:[[27.47,89.59]]},
+  {name:"Brunei Darussalam",flag:"🇧🇳",code:"bn",benua:"asia",lat:4.89,lng:114.94,points:[[4.89,114.94]]},
+  {name:"Kamboja",flag:"🇰🇭",code:"kh",benua:"asia",lat:11.56,lng:104.93,points:[[11.56,104.93]]},
+  {name:"Siprus",flag:"🇨🇾",code:"cy",benua:"asia",lat:35.19,lng:33.38,points:[[35.19,33.38]]},
+  {name:"Georgia",flag:"🇬🇪",code:"ge",benua:"asia",lat:41.72,lng:44.78,points:[[41.72,44.78]]},
+  {name:"Iran",flag:"🇮🇷",code:"ir",benua:"asia",lat:35.69,lng:51.39,points:[[35.69,51.39]]},
+  {name:"Irak",flag:"🇮🇶",code:"iq",benua:"asia",lat:33.31,lng:44.36,points:[[33.31,44.36]]},
+  {name:"Israel",flag:"🇮🇱",code:"il",benua:"asia",lat:32.08,lng:34.78,points:[[32.08,34.78]]},
+  {name:"Kazakhstan",flag:"🇰🇿",code:"kz",benua:"asia",lat:51.17,lng:71.43,points:[[51.17,71.43]]},
+  {name:"Kuwait",flag:"🇰🇼",code:"kw",benua:"asia",lat:29.38,lng:47.99,points:[[29.38,47.99]]},
+  {name:"Kirgistan",flag:"🇰🇬",code:"kg",benua:"asia",lat:42.87,lng:74.6,points:[[42.87,74.6]]},
+  {name:"Laos",flag:"🇱🇦",code:"la",benua:"asia",lat:17.98,lng:102.63,points:[[17.98,102.63]]},
+  {name:"Lebanon",flag:"🇱🇧",code:"lb",benua:"asia",lat:33.89,lng:35.5,points:[[33.89,35.5]]},
+  {name:"Maladewa",flag:"🇲🇻",code:"mv",benua:"asia",lat:4.18,lng:73.51,points:[[4.18,73.51]]},
+  {name:"Myanmar",flag:"🇲🇲",code:"mm",benua:"asia",lat:19.76,lng:96.16,points:[[19.76,96.16]]},
+  {name:"Korea Utara",flag:"🇰🇵",code:"kp",benua:"asia",lat:39.03,lng:125.75,points:[[39.03,125.75]]},
+  {name:"Oman",flag:"🇴🇲",code:"om",benua:"asia",lat:23.61,lng:58.59,points:[[23.61,58.59]]},
+  {name:"Palestina",flag:"🇵🇸",code:"ps",benua:"asia",lat:31.9,lng:35.2,points:[[31.9,35.2]]},
+  {name:"Qatar",flag:"🇶🇦",code:"qa",benua:"asia",lat:25.29,lng:51.53,points:[[25.29,51.53]]},
+  {name:"Sri Lanka",flag:"🇱🇰",code:"lk",benua:"asia",lat:6.93,lng:79.86,points:[[6.93,79.86]]},
+  {name:"Suriah",flag:"🇸🇾",code:"sy",benua:"asia",lat:33.51,lng:36.29,points:[[33.51,36.29]]},
+  {name:"Tajikistan",flag:"🇹🇯",code:"tj",benua:"asia",lat:38.56,lng:68.79,points:[[38.56,68.79]]},
+  {name:"Timor-Leste",flag:"🇹🇱",code:"tl",benua:"asia",lat:-8.56,lng:125.58,points:[[-8.56,125.58]]},
+  {name:"Turkmenistan",flag:"🇹🇲",code:"tm",benua:"asia",lat:37.96,lng:58.38,points:[[37.96,58.38]]},
+  {name:"Uni Emirat Arab",flag:"🇦🇪",code:"ae",benua:"asia",lat:24.45,lng:54.37,points:[[24.45,54.37]]},
+  {name:"Uzbekistan",flag:"🇺🇿",code:"uz",benua:"asia",lat:41.31,lng:69.28,points:[[41.31,69.28]]},
+  {name:"Yaman",flag:"🇾🇪",code:"ye",benua:"asia",lat:15.37,lng:44.19,points:[[15.37,44.19]]},
+  {name:"Yordania",flag:"🇯🇴",code:"jo",benua:"asia",lat:31.95,lng:35.93,points:[[31.95,35.93]]},
+  {name:"Taiwan",flag:"🇹🇼",code:"tw",benua:"asia",lat:25.03,lng:121.56,points:[[25.03,121.56]]},
+  {name:"Albania",flag:"🇦🇱",code:"al",benua:"eropa",lat:41.33,lng:19.82,points:[[41.33,19.82]]},
+  {name:"Andorra",flag:"🇦🇩",code:"ad",benua:"eropa",lat:42.51,lng:1.52,points:[[42.51,1.52]]},
+  {name:"Austria",flag:"🇦🇹",code:"at",benua:"eropa",lat:48.21,lng:16.37,points:[[48.21,16.37]]},
+  {name:"Belarus",flag:"🇧🇾",code:"by",benua:"eropa",lat:53.9,lng:27.56,points:[[53.9,27.56]]},
+  {name:"Belgia",flag:"🇧🇪",code:"be",benua:"eropa",lat:50.85,lng:4.35,points:[[50.85,4.35]]},
+  {name:"Bosnia dan Herzegovina",flag:"🇧🇦",code:"ba",benua:"eropa",lat:43.86,lng:18.41,points:[[43.86,18.41]]},
+  {name:"Bulgaria",flag:"🇧🇬",code:"bg",benua:"eropa",lat:42.7,lng:23.32,points:[[42.7,23.32]]},
+  {name:"Kroasia",flag:"🇭🇷",code:"hr",benua:"eropa",lat:45.81,lng:15.98,points:[[45.81,15.98]]},
+  {name:"Ceko",flag:"🇨🇿",code:"cz",benua:"eropa",lat:50.08,lng:14.42,points:[[50.08,14.42]]},
+  {name:"Denmark",flag:"🇩🇰",code:"dk",benua:"eropa",lat:55.68,lng:12.57,points:[[55.68,12.57]]},
+  {name:"Estonia",flag:"🇪🇪",code:"ee",benua:"eropa",lat:59.43,lng:24.75,points:[[59.43,24.75]]},
+  {name:"Finlandia",flag:"🇫🇮",code:"fi",benua:"eropa",lat:60.17,lng:24.94,points:[[60.17,24.94]]},
+  {name:"Hongaria",flag:"🇭🇺",code:"hu",benua:"eropa",lat:47.5,lng:19.05,points:[[47.5,19.05]]},
+  {name:"Irlandia",flag:"🇮🇪",code:"ie",benua:"eropa",lat:53.35,lng:-6.26,points:[[53.35,-6.26]]},
+  {name:"Kosovo",flag:"🇽🇰",code:"xk",benua:"eropa",lat:42.66,lng:21.17,points:[[42.66,21.17]]},
+  {name:"Latvia",flag:"🇱🇻",code:"lv",benua:"eropa",lat:56.95,lng:24.11,points:[[56.95,24.11]]},
+  {name:"Liechtenstein",flag:"🇱🇮",code:"li",benua:"eropa",lat:47.14,lng:9.52,points:[[47.14,9.52]]},
+  {name:"Lituania",flag:"🇱🇹",code:"lt",benua:"eropa",lat:54.69,lng:25.28,points:[[54.69,25.28]]},
+  {name:"Luksemburg",flag:"🇱🇺",code:"lu",benua:"eropa",lat:49.61,lng:6.13,points:[[49.61,6.13]]},
+  {name:"Malta",flag:"🇲🇹",code:"mt",benua:"eropa",lat:35.94,lng:14.41,points:[[35.94,14.41]]},
+  {name:"Moldova",flag:"🇲🇩",code:"md",benua:"eropa",lat:47.01,lng:28.83,points:[[47.01,28.83]]},
+  {name:"Monako",flag:"🇲🇨",code:"mc",benua:"eropa",lat:43.74,lng:7.42,points:[[43.74,7.42]]},
+  {name:"Montenegro",flag:"🇲🇪",code:"me",benua:"eropa",lat:42.43,lng:19.26,points:[[42.43,19.26]]},
+  {name:"Makedonia Utara",flag:"🇲🇰",code:"mk",benua:"eropa",lat:41.99,lng:21.43,points:[[41.99,21.43]]},
+  {name:"Polandia",flag:"🇵🇱",code:"pl",benua:"eropa",lat:52.23,lng:21.01,points:[[52.23,21.01]]},
+  {name:"Rumania",flag:"🇷🇴",code:"ro",benua:"eropa",lat:44.43,lng:26.1,points:[[44.43,26.1]]},
+  {name:"San Marino",flag:"🇸🇲",code:"sm",benua:"eropa",lat:43.94,lng:12.46,points:[[43.94,12.46]]},
+  {name:"Serbia",flag:"🇷🇸",code:"rs",benua:"eropa",lat:44.82,lng:20.46,points:[[44.82,20.46]]},
+  {name:"Slowakia",flag:"🇸🇰",code:"sk",benua:"eropa",lat:48.15,lng:17.11,points:[[48.15,17.11]]},
+  {name:"Slovenia",flag:"🇸🇮",code:"si",benua:"eropa",lat:46.05,lng:14.51,points:[[46.05,14.51]]},
+  {name:"Ukraina",flag:"🇺🇦",code:"ua",benua:"eropa",lat:50.45,lng:30.52,points:[[50.45,30.52]]},
+  {name:"Vatikan",flag:"🇻🇦",code:"va",benua:"eropa",lat:41.9,lng:12.45,points:[[41.9,12.45]]},
+  {name:"Swiss",flag:"🇨🇭",code:"ch",benua:"eropa",lat:46.95,lng:7.45,points:[[46.95,7.45]]},
+  {name:"Antigua dan Barbuda",flag:"🇦🇬",code:"ag",benua:"amerika",lat:17.06,lng:-61.8,points:[[17.06,-61.8]]},
+  {name:"Bahama",flag:"🇧🇸",code:"bs",benua:"amerika",lat:25.04,lng:-77.35,points:[[25.04,-77.35]]},
+  {name:"Barbados",flag:"🇧🇧",code:"bb",benua:"amerika",lat:13.16,lng:-59.55,points:[[13.16,-59.55]]},
+  {name:"Belize",flag:"🇧🇿",code:"bz",benua:"amerika",lat:17.25,lng:-88.77,points:[[17.25,-88.77]]},
+  {name:"Bolivia",flag:"🇧🇴",code:"bo",benua:"amerika",lat:-16.49,lng:-68.12,points:[[-16.49,-68.12]]},
+  {name:"Kosta Rika",flag:"🇨🇷",code:"cr",benua:"amerika",lat:9.93,lng:-84.09,points:[[9.93,-84.09]]},
+  {name:"Dominika",flag:"🇩🇲",code:"dm",benua:"amerika",lat:15.41,lng:-61.37,points:[[15.41,-61.37]]},
+  {name:"Republik Dominika",flag:"🇩🇴",code:"do",benua:"amerika",lat:18.49,lng:-69.93,points:[[18.49,-69.93]]},
+  {name:"Ekuador",flag:"🇪🇨",code:"ec",benua:"amerika",lat:-0.22,lng:-78.52,points:[[-0.22,-78.52]]},
+  {name:"El Salvador",flag:"🇸🇻",code:"sv",benua:"amerika",lat:13.69,lng:-89.22,points:[[13.69,-89.22]]},
+  {name:"Grenada",flag:"🇬🇩",code:"gd",benua:"amerika",lat:12.12,lng:-61.67,points:[[12.12,-61.67]]},
+  {name:"Guatemala",flag:"🇬🇹",code:"gt",benua:"amerika",lat:14.63,lng:-90.55,points:[[14.63,-90.55]]},
+  {name:"Guyana",flag:"🇬🇾",code:"gy",benua:"amerika",lat:6.8,lng:-58.16,points:[[6.8,-58.16]]},
+  {name:"Haiti",flag:"🇭🇹",code:"ht",benua:"amerika",lat:18.54,lng:-72.34,points:[[18.54,-72.34]]},
+  {name:"Honduras",flag:"🇭🇳",code:"hn",benua:"amerika",lat:14.08,lng:-87.21,points:[[14.08,-87.21]]},
+  {name:"Jamaika",flag:"🇯🇲",code:"jm",benua:"amerika",lat:17.99,lng:-76.79,points:[[17.99,-76.79]]},
+  {name:"Nikaragua",flag:"🇳🇮",code:"ni",benua:"amerika",lat:12.12,lng:-86.24,points:[[12.12,-86.24]]},
+  {name:"Panama",flag:"🇵🇦",code:"pa",benua:"amerika",lat:8.98,lng:-79.52,points:[[8.98,-79.52]]},
+  {name:"Paraguay",flag:"🇵🇾",code:"py",benua:"amerika",lat:-25.26,lng:-57.58,points:[[-25.26,-57.58]]},
+  {name:"Saint Kitts dan Nevis",flag:"🇰🇳",code:"kn",benua:"amerika",lat:17.3,lng:-62.78,points:[[17.3,-62.78]]},
+  {name:"Saint Lucia",flag:"🇱🇨",code:"lc",benua:"amerika",lat:14.01,lng:-60.98,points:[[14.01,-60.98]]},
+  {name:"Saint Vincent dan Grenadine",flag:"🇻🇨",code:"vc",benua:"amerika",lat:13.16,lng:-61.23,points:[[13.16,-61.23]]},
+  {name:"Suriname",flag:"🇸🇷",code:"sr",benua:"amerika",lat:5.85,lng:-55.17,points:[[5.85,-55.17]]},
+  {name:"Trinidad dan Tobago",flag:"🇹🇹",code:"tt",benua:"amerika",lat:10.66,lng:-61.52,points:[[10.66,-61.52]]},
+  {name:"Uruguay",flag:"🇺🇾",code:"uy",benua:"amerika",lat:-34.9,lng:-56.16,points:[[-34.9,-56.16]]},
+  {name:"Angola",flag:"🇦🇴",code:"ao",benua:"afrika",lat:-8.84,lng:13.23,points:[[-8.84,13.23]]},
+  {name:"Benin",flag:"🇧🇯",code:"bj",benua:"afrika",lat:6.5,lng:2.62,points:[[6.5,2.62]]},
+  {name:"Botswana",flag:"🇧🇼",code:"bw",benua:"afrika",lat:-24.63,lng:25.91,points:[[-24.63,25.91]]},
+  {name:"Burkina Faso",flag:"🇧🇫",code:"bf",benua:"afrika",lat:12.37,lng:-1.52,points:[[12.37,-1.52]]},
+  {name:"Burundi",flag:"🇧🇮",code:"bi",benua:"afrika",lat:-3.37,lng:29.36,points:[[-3.37,29.36]]},
+  {name:"Cabo Verde",flag:"🇨🇻",code:"cv",benua:"afrika",lat:15.11,lng:-23.61,points:[[15.11,-23.61]]},
+  {name:"Kamerun",flag:"🇨🇲",code:"cm",benua:"afrika",lat:3.87,lng:11.52,points:[[3.87,11.52]]},
+  {name:"Republik Afrika Tengah",flag:"🇨🇫",code:"cf",benua:"afrika",lat:4.36,lng:18.56,points:[[4.36,18.56]]},
+  {name:"Chad",flag:"🇹🇩",code:"td",benua:"afrika",lat:12.13,lng:15.05,points:[[12.13,15.05]]},
+  {name:"Komoro",flag:"🇰🇲",code:"km",benua:"afrika",lat:-11.7,lng:43.26,points:[[-11.7,43.26]]},
+  {name:"Kongo",flag:"🇨🇬",code:"cg",benua:"afrika",lat:-4.26,lng:15.24,points:[[-4.26,15.24]]},
+  {name:"Kongo RD",flag:"🇨🇩",code:"cd",benua:"afrika",lat:-4.32,lng:15.31,points:[[-4.32,15.31]]},
+  {name:"Djibouti",flag:"🇩🇯",code:"dj",benua:"afrika",lat:11.59,lng:43.15,points:[[11.59,43.15]]},
+  {name:"Guinea Khatulistiwa",flag:"🇬🇶",code:"gq",benua:"afrika",lat:3.75,lng:8.78,points:[[3.75,8.78]]},
+  {name:"Eritrea",flag:"🇪🇷",code:"er",benua:"afrika",lat:15.32,lng:38.93,points:[[15.32,38.93]]},
+  {name:"Eswatini",flag:"🇸🇿",code:"sz",benua:"afrika",lat:-26.52,lng:31.13,points:[[-26.52,31.13]]},
+  {name:"Gabon",flag:"🇬🇦",code:"ga",benua:"afrika",lat:0.39,lng:9.45,points:[[0.39,9.45]]},
+  {name:"Gambia",flag:"🇬🇲",code:"gm",benua:"afrika",lat:13.45,lng:-16.58,points:[[13.45,-16.58]]},
+  {name:"Guinea",flag:"🇬🇳",code:"gn",benua:"afrika",lat:9.51,lng:-13.72,points:[[9.51,-13.72]]},
+  {name:"Guinea-Bissau",flag:"🇬🇼",code:"gw",benua:"afrika",lat:11.86,lng:-15.59,points:[[11.86,-15.59]]},
+  {name:"Pantai Gading",flag:"🇨🇮",code:"ci",benua:"afrika",lat:5.32,lng:-4.02,points:[[5.32,-4.02]]},
+  {name:"Lesotho",flag:"🇱🇸",code:"ls",benua:"afrika",lat:-29.61,lng:28.23,points:[[-29.61,28.23]]},
+  {name:"Liberia",flag:"🇱🇷",code:"lr",benua:"afrika",lat:6.3,lng:-10.8,points:[[6.3,-10.8]]},
+  {name:"Libya",flag:"🇱🇾",code:"ly",benua:"afrika",lat:32.9,lng:13.19,points:[[32.9,13.19]]},
+  {name:"Malawi",flag:"🇲🇼",code:"mw",benua:"afrika",lat:-13.95,lng:33.77,points:[[-13.95,33.77]]},
+  {name:"Mali",flag:"🇲🇱",code:"ml",benua:"afrika",lat:12.64,lng:-8.0,points:[[12.64,-8.0]]},
+  {name:"Mauritania",flag:"🇲🇷",code:"mr",benua:"afrika",lat:18.09,lng:-15.98,points:[[18.09,-15.98]]},
+  {name:"Mauritius",flag:"🇲🇺",code:"mu",benua:"afrika",lat:-20.16,lng:57.5,points:[[-20.16,57.5]]},
+  {name:"Mozambik",flag:"🇲🇿",code:"mz",benua:"afrika",lat:-25.97,lng:32.58,points:[[-25.97,32.58]]},
+  {name:"Namibia",flag:"🇳🇦",code:"na",benua:"afrika",lat:-22.56,lng:17.07,points:[[-22.56,17.07]]},
+  {name:"Niger",flag:"🇳🇪",code:"ne",benua:"afrika",lat:13.51,lng:2.11,points:[[13.51,2.11]]},
+  {name:"Rwanda",flag:"🇷🇼",code:"rw",benua:"afrika",lat:-1.94,lng:30.06,points:[[-1.94,30.06]]},
+  {name:"Sao Tome dan Principe",flag:"🇸🇹",code:"st",benua:"afrika",lat:0.34,lng:6.73,points:[[0.34,6.73]]},
+  {name:"Senegal",flag:"🇸🇳",code:"sn",benua:"afrika",lat:14.72,lng:-17.47,points:[[14.72,-17.47]]},
+  {name:"Seychelles",flag:"🇸🇨",code:"sc",benua:"afrika",lat:-4.68,lng:55.45,points:[[-4.68,55.45]]},
+  {name:"Sierra Leone",flag:"🇸🇱",code:"sl",benua:"afrika",lat:8.47,lng:-13.23,points:[[8.47,-13.23]]},
+  {name:"Somalia",flag:"🇸🇴",code:"so",benua:"afrika",lat:2.05,lng:45.32,points:[[2.05,45.32]]},
+  {name:"Sudan",flag:"🇸🇩",code:"sd",benua:"afrika",lat:15.5,lng:32.53,points:[[15.5,32.53]]},
+  {name:"Sudan Selatan",flag:"🇸🇸",code:"ss",benua:"afrika",lat:4.86,lng:31.57,points:[[4.86,31.57]]},
+  {name:"Togo",flag:"🇹🇬",code:"tg",benua:"afrika",lat:6.14,lng:1.21,points:[[6.14,1.21]]},
+  {name:"Tunisia",flag:"🇹🇳",code:"tn",benua:"afrika",lat:36.8,lng:10.18,points:[[36.8,10.18]]},
+  {name:"Uganda",flag:"🇺🇬",code:"ug",benua:"afrika",lat:0.35,lng:32.58,points:[[0.35,32.58]]},
+  {name:"Zambia",flag:"🇿🇲",code:"zm",benua:"afrika",lat:-15.42,lng:28.32,points:[[-15.42,28.32]]},
+  {name:"Zimbabwe",flag:"🇿🇼",code:"zw",benua:"afrika",lat:-17.83,lng:31.05,points:[[-17.83,31.05]]},
+  {name:"Kepulauan Solomon",flag:"🇸🇧",code:"sb",benua:"oceania",lat:-9.65,lng:160.16,points:[[-9.65,160.16]]},
+  {name:"Vanuatu",flag:"🇻🇺",code:"vu",benua:"oceania",lat:-17.74,lng:168.31,points:[[-17.74,168.31]]},
+  {name:"Samoa",flag:"🇼🇸",code:"ws",benua:"oceania",lat:-13.85,lng:-171.75,points:[[-13.85,-171.75]]},
+  {name:"Tonga",flag:"🇹🇴",code:"to",benua:"oceania",lat:-21.14,lng:-175.2,points:[[-21.14,-175.2]]},
+  {name:"Kiribati",flag:"🇰🇮",code:"ki",benua:"oceania",lat:1.44,lng:173.0,points:[[1.44,173.0]]},
+  {name:"Kepulauan Marshall",flag:"🇲🇭",code:"mh",benua:"oceania",lat:7.13,lng:171.27,points:[[7.13,171.27]]},
+  {name:"Palau",flag:"🇵🇼",code:"pw",benua:"oceania",lat:7.51,lng:134.58,points:[[7.51,134.58]]},
+  {name:"Nauru",flag:"🇳🇷",code:"nr",benua:"oceania",lat:-0.52,lng:166.92,points:[[-0.52,166.92]]},
+  {name:"Tuvalu",flag:"🇹🇻",code:"tv",benua:"oceania",lat:-8.52,lng:179.2,points:[[-8.52,179.2]]},
+  {name:"Mikronesia",flag:"🇫🇲",code:"fm",benua:"oceania",lat:6.92,lng:158.15,points:[[6.92,158.15]]},
+  {name:"Kepulauan Cook",flag:"🇨🇰",code:"ck",benua:"oceania",lat:-21.24,lng:-159.78,points:[[-21.24,-159.78]]},
+];
+COUNTRIES.push(...EXTRA_COUNTRIES);
+
+const BOUNDS = {
+  dunia:   {b:[[-62,-182],[86,182]], zoom:2},
+  asia:    {b:[[3,42],[52,148]],     zoom:3},
+  eropa:   {b:[[34,-14],[72,42]],   zoom:4},
+  amerika: {b:[[-58,-172],[74,-28]],zoom:2},
+  afrika:  {b:[[-37,-20],[38,54]],  zoom:3},
+  oceania: {b:[[-50,108],[2,182]],  zoom:3}
+};
+const TOTAL_ROUND = 15, ROUND_TIME = 30;
+
+/* ================= STATE ================= */
+let map = null, guessMarker = null, answerMarker = null, line = null;
+let mode = "dunia";
+let questions = [], roundIndex = 0, score = 0;
+let current = null, guessLatLng = null, phase = "idle"; // idle | playing | revealed
+let centerPin = false; // true = pin dipasang lewat SPASI, ikut mengikuti titik tengah peta
+let timerId = null, timeLeft = ROUND_TIME, deadline = 0;
+let results = [];
+
+/* ================= LOBBY ================= */
+const MODES = [
+  {id:"dunia",   emoji:"🌍", name:"Seluruh Dunia"},
+  {id:"asia",    emoji:"🌏", name:"Asia"},
+  {id:"eropa",   emoji:"🌍", name:"Eropa"},
+  {id:"amerika", emoji:"🌎", name:"Amerika"},
+  {id:"afrika",  emoji:"🌍", name:"Afrika"},
+  {id:"oceania", emoji:"🏝️", name:"Oceania"}
+];
+const BEST_KEY = "dimana-ini-best-";
+const LEGACY_BEST_KEY = "dimana-negara-best-"; // rekor dari nama lama tetap terbaca
+
+function getBest(m){
+  try {
+    const v = localStorage.getItem(BEST_KEY + m);
+    if (v !== null) return parseInt(v, 10) || 0;
+    return parseInt(localStorage.getItem(LEGACY_BEST_KEY + m) || "0", 10) || 0;
+  } catch(e){ return 0; }
+}
+function setBest(m, v){
+  try { localStorage.setItem(BEST_KEY + m, String(v)); } catch(e){}
+}
+function countFor(m){
+  return COUNTRIES.filter(c => m === "dunia" || c.benua === m).length;
+}
+function modeInfo(m){ return MODES.find(x => x.id === m) || MODES[0]; }
+function buildLobby(){
+  const grid = document.getElementById("modeGrid");
+  if(!grid) return;
+  grid.innerHTML = MODES.map(m => {
+    const n = countFor(m.id), best = getBest(m.id);
+    return '<button class="modeCard' + (m.id === mode ? ' active' : '') + (best ? ' hasBest' : '') + '" data-mode="' + m.id + '">' +
+      '<span class="mcCheck">✓</span>' +
+      '<span class="mcEmoji">' + m.emoji + '</span>' +
+      '<span class="mcMain">' +
+        '<span class="mcName">' + m.name + '</span>' +
+        '<span class="mcCount">' + n + ' negara</span>' +
+        '<span class="mcBest">🏆 Rekor: ' + best.toLocaleString("id-ID") + '</span>' +
+      '</span>' +
+    '</button>';
+  }).join("");
+  grid.querySelectorAll(".modeCard").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectMode(btn.dataset.mode);
+      btn.blur(); // biar SPASI berikutnya langsung mulai main, bukan klik ulang kartu
+    });
+  });
+  updateLobbySummary();
+}
+function selectMode(m){
+  mode = m;
+  document.querySelectorAll(".modeCard").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  updateLobbySummary();
+  if(map && phase === "idle") fitModeBounds(true);
+}
+function updateLobbySummary(){
+  const m = modeInfo(mode);
+  document.getElementById("lobbySummary").innerHTML =
+    "Mode terpilih: <b>" + m.emoji + " " + m.name + "</b> · " + countFor(mode) + " negara · " + TOTAL_ROUND + " ronde";
+}
+
+/* ================= PETA ================= */
+function initMap(){
+  map = L.map("map", {zoomControl:true, worldCopyJump:true, minZoom:2, maxZoom:12,
+                      tap:true, bounceAtZoomLimits:false}).setView([20,0],2);
+  // Peta hijau ala Google Maps: Esri World Street Map (gratis, tanpa API key).
+  // CATATAN: CARTO Voyager sekarang wajib API key (tile-nya watermark "API KEY REQUIRED"), jadi tidak dipakai.
+  // Fallback otomatis ke OpenStreetMap standar kalau tile Esri gagal dimuat.
+  const tileProviders = [
+    {url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+     opts:{attribution:'Tiles &copy; Esri, Source: Esri, Maxar, Earthstar Geographics', maxZoom:19}},
+    {url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+     opts:{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom:19}}
+  ];
+  let tileIdx = 0, tileErr = 0, curTiles = null;
+  function addTiles(){
+    curTiles = L.tileLayer(tileProviders[tileIdx].url, tileProviders[tileIdx].opts).addTo(map);
+    curTiles.on("tileerror", function(){
+      tileErr++;
+      if(tileErr >= 8 && tileIdx < tileProviders.length-1){
+        tileIdx++; tileErr = 0;
+        map.removeLayer(curTiles);
+        addTiles();
+      }
+    });
+  }
+  addTiles();
+  map.on("click", function(e){
+    if(phase !== "playing") return;
+    centerPin = false;
+    guessLatLng = e.latlng;
+    placeGuessPin(e.latlng);
+    document.getElementById("lockBtn").disabled = false;
+    document.getElementById("instruction").innerHTML =
+      "📍 Pin dipasang! Tekan <b>SPASI</b> atau klik <b>KUNCI JAWABAN</b>.";
+  });
+  // Kalau pin dipasang lewat SPASI (di tengah peta), pin ikut bergeser saat peta digeser/di-zoom.
+  map.on("move", function(){
+    if(phase === "playing" && centerPin && guessLatLng){
+      guessLatLng = map.getCenter();
+      if(guessMarker) guessMarker.setLatLng(guessLatLng);
+    }
+  });
+}
+function pinIcon(cls, emoji){
+  return L.divIcon({className:"", iconSize:[38,38], iconAnchor:[19,36], popupAnchor:[0,-34],
+    html:'<div class="pin '+cls+'"><span>'+emoji+'</span></div>'});
+}
+function placeGuessPin(latlng){
+  if(guessMarker) map.removeLayer(guessMarker);
+  guessMarker = L.marker(latlng,{icon:pinIcon("guess","📍")}).addTo(map);
+}
+
+/* ================= UTIL ================= */
+function haversineKm(a,b){
+  const R=6371, dLat=(b[0]-a[0])*Math.PI/180, dLng=(b[1]-a[1])*Math.PI/180;
+  const s=Math.sin(dLat/2)**2 + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+// Jarak ke titik wilayah terdekat (penting untuk Indonesia dkk)
+function distanceToCountry(guess, country){
+  let best=Infinity, bestPt=null;
+  country.points.forEach(p=>{ const d=haversineKm(guess,p); if(d<best){best=d;bestPt=p;} });
+  return {km:best, point:bestPt};
+}
+function scoreFor(km){
+  if(km < 100)  return {pts:1000, label:"SEMPURNA! 🎉"};
+  if(km < 500)  return {pts:800,  label:"KEREN BANGET! 🔥"};
+  if(km < 1500) return {pts:500,  label:"BAGUS! 👍"};
+  if(km < 3000) return {pts:250,  label:"LUMAYAN 😅"};
+  return {pts:100, label:"JAUH BANGET 😵"};
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function buildQuestions(){
+  const pool = COUNTRIES.filter(c => mode === "dunia" || c.benua === mode);
+  if(!pool.length) return [];
+  const qs = [];
+  // Ambil tanpa pengulangan selama stok negara mencukupi (semua mode >= 15 negara).
+  while(qs.length < TOTAL_ROUND){
+    const batch = shuffle(pool.slice());
+    for(const c of batch){
+      if(qs.length >= TOTAL_ROUND) break;
+      qs.push(c);
+    }
+  }
+  return qs;
+}
+function fmtKm(km){
+  // Jangan tampilkan 7.990 km sebagai "8,0 km" — pakai pemisah ribuan.
+  if(km < 10) return km.toFixed(1).replace(".",",")+" km";
+  return Math.round(km).toLocaleString("id-ID")+" km";
+}
+function flagTag(code){ return '<img class="inlineFlag" src="https://flagcdn.com/w160/'+code+'.png" alt="">'; }
+
+/* ================= GAME FLOW ================= */
+function startGame(){
+  questions = buildQuestions();
+  if(!questions.length) return;
+  roundIndex = 0; score = 0; results = [];
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("hud").style.display = "block";
+  document.getElementById("bottomPanel").style.display = "flex";
+  setTimeout(()=>map && map.invalidateSize(), 150);
+  startRound();
+}
+function backToLobby(){
+  clearInterval(timerId); timerId = null;
+  phase = "idle";
+  clearGuessLayers();
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("bottomPanel").style.display = "none";
+  document.getElementById("resultCard").style.display = "none";
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+  document.getElementById("lockBtn").disabled = true;
+  buildLobby();
+  fitModeBounds(true);
+}
+function fitModeBounds(animate){
+  if(!map) return;
+  const cfg = BOUNDS[mode];
+  map.setMaxBounds([[-90,-260],[90,260]]);
+  if(animate) map.flyToBounds(cfg.b,{duration:0.9});
+  else map.fitBounds(cfg.b);
+}
+function clearGuessLayers(){
+  [guessMarker,answerMarker,line].forEach(m=>{ if(m && map) map.removeLayer(m); });
+  guessMarker=answerMarker=line=null; guessLatLng=null; centerPin=false;
+}
+function startRound(){
+  clearGuessLayers();
+  current = questions[roundIndex];
+  phase = "playing";
+  document.getElementById("lockBtn").style.display = "block";
+  document.getElementById("lockBtn").disabled = true;
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("resultCard").style.display = "none";
+  document.getElementById("instruction").innerHTML =
+    "🗺️ <b>Klik peta</b> buat naruh pin, atau tekan <b>SPASI</b> buat pin di tengah peta!";
+  const fi = document.getElementById("flagImg");
+  fi.src = "https://flagcdn.com/w320/"+current.code+".png";
+  fi.alt = "Bendera "+current.name;
+  document.getElementById("countryName").textContent = current.name.toUpperCase();
+  document.getElementById("countryHint").textContent =
+    mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Cari di benua "+modeInfo(mode).name+"! Klik di peta 👇";
+  updateHud();
+  document.getElementById("distTxt").textContent = "—";
+  fitModeBounds(true);
+  // Fokus ke peta biar tombol panah langsung bisa menggeser peta (mode keyboard-only)
+  if(map) map.getContainer().focus({preventScroll:true});
+  startTimer();
+}
+function updateHud(){
+  document.getElementById("roundTxt").textContent = (roundIndex+1)+"/"+TOTAL_ROUND;
+  document.getElementById("scoreTxt").textContent = score;
+}
+function startTimer(){
+  clearInterval(timerId);
+  timeLeft = ROUND_TIME;
+  deadline = Date.now() + ROUND_TIME * 1000;
+  drawTimer();
+  timerId = setInterval(tickTimer, 100);
+}
+function tickTimer(){
+  if(phase !== "playing"){ clearInterval(timerId); timerId = null; return; }
+  // Berbasis waktu nyata: tidak melar saat browser lambat / banyak tab.
+  timeLeft = Math.max(0, (deadline - Date.now()) / 1000);
+  drawTimer();
+  if(timeLeft <= 0){
+    clearInterval(timerId); timerId = null;
+    onTimeout();
+  }
+}
+function pauseTimer(){
+  if(phase !== "playing" || timerId === null) return;
+  clearInterval(timerId); timerId = null;
+  timeLeft = Math.max(0, (deadline - Date.now()) / 1000);
+  drawTimer();
+}
+function resumeTimer(){
+  if(phase !== "playing" || timerId !== null) return;
+  deadline = Date.now() + timeLeft * 1000;
+  timerId = setInterval(tickTimer, 100);
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden) pauseTimer(); else resumeTimer();
+});
+function drawTimer(){
+  const pct = Math.max(0,(timeLeft/ROUND_TIME)*100);
+  const bar = document.getElementById("timerBar");
+  const txt = document.getElementById("timerText");
+  bar.style.width = pct+"%";
+  bar.classList.toggle("low", timeLeft<=10);
+  txt.classList.toggle("low", timeLeft<=10);
+  txt.textContent = "⏱️ "+Math.ceil(timeLeft)+" detik";
+}
+function onTimeout(){
+  if(phase!=="playing") return;
+  document.getElementById("instruction").innerHTML = "⏰ <b>Waktu habis!</b>";
+  reveal(false);
+}
+function lockAnswer(){
+  if(phase!=="playing" || !guessLatLng) return;
+  clearInterval(timerId); timerId = null;
+  reveal(true);
+}
+function reveal(hasGuess){
+  phase = "revealed";
+  document.getElementById("lockBtn").disabled = true;
+  const ptsArr = [current.lat, current.lng];
+  let km = null, pts = 0, label = "TIDAK MENEBAK 😅";
+
+  if(hasGuess && guessLatLng){
+    const g = [guessLatLng.lat, guessLatLng.lng];
+    const r = distanceToCountry(g, current);
+    km = r.km;
+    const s = scoreFor(km); pts = s.pts; label = s.label;
+    score += pts;
+
+    // Pin jawaban asli di titik wilayah terdekat dari tebakan
+    answerMarker = L.marker(r.point,{icon:pinIcon("answer","🏁")}).addTo(map)
+      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Jarakmu: <b>"+fmtKm(km)+"</b><br>Skor: <b>+"+pts+"</b>").openPopup();
+    line = L.polyline([g, r.point],{color:"#ffb020",weight:4,dashArray:"8 8"}).addTo(map);
+    document.getElementById("distTxt").textContent = fmtKm(km);
+    map.flyToBounds(L.latLngBounds([g, r.point]).pad(0.35),{duration:1});
+  } else {
+    answerMarker = L.marker(ptsArr,{icon:pinIcon("miss","🏁")}).addTo(map)
+      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Kamu tidak menebak!<br>Skor: <b>0</b>").openPopup();
+    map.flyTo([current.lat,current.lng], Math.max(map.getZoom(),4),{duration:1});
+  }
+
+  results.push({name:current.name, flag:current.flag, code:current.code, km:km, pts:pts});
+  updateHud();
+
+  document.getElementById("resultTitle").textContent = label;
+  document.getElementById("resultBody").innerHTML = hasGuess
+    ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ternyata di sini!<br>Jarak tebakanmu: <span class='big'>"+fmtKm(km)+"</span>"
+    : flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ada di pin bendera 🏁<br>Waktu habis — klik lebih cepat ya!";
+  document.getElementById("resultPts").textContent = "+"+pts+" poin ⭐";
+  document.getElementById("resultCard").style.display = "block";
+  document.getElementById("instruction").innerHTML = "Lihat garis oranye itu — sejauh itu tebakanmu! Tekan <b>SPASI</b> buat lanjut. 📏";
+  document.getElementById("lockBtn").style.display = "none";
+  const nb = document.getElementById("nextBtn");
+  nb.style.display = "block";
+  nb.textContent = (roundIndex+1 >= TOTAL_ROUND) ? "LIHAT HASIL AKHIR 🏆" : "RONDE BERIKUTNYA ➜";
+}
+function nextRound(){
+  clearInterval(timerId); timerId = null;
+  roundIndex++;
+  if(roundIndex >= TOTAL_ROUND) showEnd(); else startRound();
+}
+function showEnd(){
+  phase = "idle";
+  const guessed = results.filter(r=>r.km!==null);
+  const avg = guessed.length ? guessed.reduce((a,r)=>a+r.km,0)/guessed.length : null;
+  const nearest = guessed.length ? Math.min(...guessed.map(r=>r.km)) : null;
+  let rank, sub;
+  if(score>=12000){ rank="Master Peta 🗺️🏆"; sub="Luar biasa! Kamu hampir tidak pernah nyasar!"; }
+  else if(score>=8000){ rank="Penjelajah Hebat ✈️"; sub="Pengetahuan geografimu mantap!"; }
+  else if(score>=5000){ rank="Tukang Jalan-Jalan 🧳"; sub="Lumayan! Sedikit lagi jadi Master Peta."; }
+  else if(score>=2500){ rank="Butuh Jalan-Jalan 😅"; sub="Sering-sering lihat peta dunia ya!"; }
+  else { rank="Tukang Nyasar 😵‍💫"; sub="Yuk keliling dunia dulu pakai peta!"; }
+
+  const prevBest = getBest(mode);
+  const newRecord = score > prevBest;
+  if(newRecord) setBest(mode, score);
+
+  document.getElementById("finalScore").textContent = score.toLocaleString("id-ID");
+  document.getElementById("finalAvg").textContent = avg!==null ? fmtKm(avg) : "—";
+  document.getElementById("finalNear").textContent = nearest!==null ? fmtKm(nearest) : "—";
+  document.getElementById("rankText").textContent = rank;
+  document.getElementById("rankSub").textContent = (newRecord ? "🏆 REKOR BARU! " : "") + sub;
+  document.getElementById("historyList").innerHTML = results.map((r,i)=>
+    "<div><span>"+(i+1)+". "+flagTag(r.code)+" <b>"+r.name+"</b></span><span>"+(r.km!==null?fmtKm(r.km):"—")+" &bull; +"+r.pts+"⭐</span></div>"
+  ).join("");
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("bottomPanel").style.display = "none";
+  document.getElementById("resultCard").style.display = "none";
+  document.getElementById("endScreen").classList.remove("hidden");
+}
+
+/* ================= KEYBOARD: SPASI ================= */
+function handleSpaceKey(e){
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const isSpace = e.code === "Space" || e.key === " " || e.key === "Spacebar";
+  if(!isSpace) return;
+  const ae = document.activeElement;
+  const onControl = ae && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+
+  if(phase === "playing"){
+    e.preventDefault();
+    if(e.repeat) return;
+    const lockBtn = document.getElementById("lockBtn");
+    if(guessLatLng){
+      // Pin sudah ada -> SPASI = kunci jawaban
+      if(!lockBtn.disabled) lockAnswer();
+    } else {
+      // Belum ada pin -> taruh pin di tengah peta, biar bisa main tanpa mouse
+      centerPin = true;
+      guessLatLng = map.getCenter();
+      placeGuessPin(guessLatLng);
+      lockBtn.disabled = false;
+      document.getElementById("instruction").innerHTML =
+        "📍 Pin ada di tengah peta! Geser peta (pakai <b>panah</b> / mouse) buat atur posisi, lalu tekan <b>SPASI</b> lagi buat kunci jawaban.";
+    }
+    return;
+  }
+  if(phase === "revealed"){
+    // SPASI = lanjut ke ronde berikutnya
+    e.preventDefault();
+    if(e.repeat) return;
+    nextRound();
+    return;
+  }
+  // Di layar awal / akhir: biarkan tombol yang sedang difokus bekerja normal
+  if(onControl) return;
+  const startVisible = !document.getElementById("startScreen").classList.contains("hidden");
+  const endVisible = !document.getElementById("endScreen").classList.contains("hidden");
+  if(startVisible || endVisible){
+    e.preventDefault();
+    if(e.repeat) return;
+    startGame();
+  }
+}
+window.addEventListener("keydown", handleSpaceKey);
+
+/* ================= EVENT ================= */
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("againBtn").addEventListener("click", startGame);
+document.getElementById("lobbyBtn").addEventListener("click", backToLobby);
+document.getElementById("quitBtn").addEventListener("click", function(){
+  if(confirm("Keluar ke lobby? Permainan ini akan dihentikan.")) backToLobby();
+});
+document.getElementById("lockBtn").addEventListener("click", lockAnswer);
+document.getElementById("nextBtn").addEventListener("click", nextRound);
+
+window.addEventListener("keydown", function(e){
+  if(e.key !== "Escape") return;
+  if(phase === "playing" || phase === "revealed"){
+    if(confirm("Keluar ke lobby? Permainan ini akan dihentikan.")) backToLobby();
+  }
+});
+
+window.addEventListener("load", function(){
+  document.getElementById("totalCountries").textContent = COUNTRIES.length;
+  initMap();
+  fitModeBounds(false);
+  buildLobby();
+  setTimeout(()=>map.invalidateSize(), 300);
+});
+
+/* ================= PWA: INSTALL & OFFLINE ================= */
+(function(){
+  // Service worker (offline) — hanya di http/https, bukan file://
+  if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+
+  var installBtn = document.getElementById("installBtn");
+  var installHint = document.getElementById("installHint");
+  var deferredPrompt = null;
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+                   window.navigator.standalone === true;
+
+  function showHint(text){
+    if(!installHint) return;
+    installHint.textContent = text;
+    installHint.style.display = "block";
+  }
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if(installBtn && !standalone) installBtn.style.display = "inline-block";
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    if(installBtn) installBtn.style.display = "none";
+    if(installHint) installHint.style.display = "none";
+  });
+
+  if(isIOS && !standalone && installBtn) installBtn.style.display = "inline-block";
+
+  if(installBtn){
+    installBtn.addEventListener("click", function(){
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(){
+          deferredPrompt = null;
+          installBtn.style.display = "none";
+        });
+      } else if(isIOS){
+        showHint("Di iPhone/iPad: buka di Safari → tombol Share (⬆️) → “Add to Home Screen”.");
+      } else {
+        showHint("Buka menu browser → “Install app” / “Tambahkan ke layar utama”.");
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
