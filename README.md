@@ -26,6 +26,8 @@ Buka situs di atas. Yang muncul pertama adalah **layar download** dengan hero bi
 
 Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di dalam app (mode standalone) game langsung terbuka. Ini yang dimaksud “download dulu, baru main”. Kalau ikonnya belum muncul di layar utama, tunggu beberapa detik lalu cek daftar aplikasi (app drawer) atau cari “Dimana ini?”.
 
+> **Muncul peringatan “Izin sensitif terdeteksi: Notifikasi” saat install di Android?** Itu dialog bawaan Android untuk paket app yang dipasang lewat browser (WebAPK buatan Chrome memang mendeklarasikan izin notifikasi), bukan karena game memintanya. Game ini tidak pernah memakai notifikasi. Centang “Saya mengetahui risikonya…”, lalu lanjutkan install. Izin notifikasi app bisa dimatikan kapan saja di **Settings → Apps → Dimana ini? → Notifikasi**.
+
 > **Offline:** app, bendera, dan Leaflet di-cache otomatis. Tile peta disimpan saat dilihat, jadi area yang sudah pernah kamu buka tetap tampil tanpa internet. Area baru butuh koneksi.
 
 ## ✨ Fitur
@@ -117,6 +119,8 @@ Pangkat akhir berdasarkan skor total:
 
 ## 🔄 Update Terbaru
 
+- **Panduan install Android diperjelas**: dialog “Izin sensitif terdeteksi: Notifikasi” dari Android dijelaskan sebagai peringatan bawaan paket WebAPK (bukan permintaan dari game), plus cara melanjutkan install dan mematikan izin notifikasi app.
+- **Service worker v8** agar panduan terbaru langsung terpakai.
 - **Perbaikan install**: setelah menekan Install, game tidak lagi terbuka otomatis di tab browser. Muncul pesan “App sudah terpasang” + panduan mencari ikonnya (layar utama, atau daftar aplikasi kalau belum terlihat). Game tetap hanya terbuka dari app yang sudah di-install (standalone).
 - **Service worker v7** agar versi terbaru langsung terpakai.
 - **Tampilan download dirombak** mengikuti gaya landing page: hero biru laut dengan gelombang, judul besar, tombol install putih, tombol panduan install, menu ☰, lalu bagian putih berisi fitur game dan panduan per perangkat.
