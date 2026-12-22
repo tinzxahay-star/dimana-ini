@@ -119,29 +119,89 @@
   .bigBtn:hover{transform:scale(1.06)}
   .bigBtn:active{transform:scale(.96)}
   /* ---------- LAYAR DOWNLOAD (gerbang sebelum main) ---------- */
-  .dlCard{max-width:560px;padding-bottom:10px}
-  .dlIconWrap{position:relative;display:inline-block;margin-bottom:10px}
-  .dlIcon{width:108px;height:108px;border-radius:26px;display:block;border:2px solid rgba(255,255,255,.3);
-    box-shadow:0 16px 38px rgba(0,0,0,.55),0 0 38px rgba(96,180,255,.35)}
-  .dlIconBadge{position:absolute;right:-10px;bottom:-10px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-size:19px;background:linear-gradient(135deg,#ffb020,#ff7b1c);border:3px solid #08233f;box-shadow:0 6px 14px rgba(0,0,0,.45)}
-  .dlTag{font-size:10.5px;font-weight:900;letter-spacing:1.8px;color:#8fd0ff;margin-bottom:2px}
-  .flagStrip{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 16px}
-  .flagStrip img{width:36px;height:24px;object-fit:cover;border-radius:5px;border:1px solid rgba(255,255,255,.4);
-    box-shadow:0 3px 8px rgba(0,0,0,.35);background:#0b3d68}
-  .dlBtn{width:100%;max-width:430px;animation:glowPulse 2.4s ease-in-out infinite}
-  @keyframes glowPulse{0%,100%{box-shadow:0 12px 30px rgba(255,140,0,.5)}50%{box-shadow:0 12px 44px rgba(255,190,70,.9)}}
-  .dlHint{font-size:12.5px;color:#a8d4f5;line-height:1.6;margin:12px auto 0;max-width:450px;min-height:42px}
-  .dlHint b{color:#ffd84d}
-  .dlPlatforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:480px;margin:16px auto 0}
-  .dlPlat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 6px;
-    display:flex;flex-direction:column;align-items:center;gap:2px}
-  .dlPlat .pEmoji{font-size:21px;line-height:1.1}
-  .dlPlat b{font-size:12px;color:#fff}
-  .dlPlat small{font-size:9.5px;color:#8fd0ff;font-weight:700;line-height:1.35}
-  .dlNote{margin-top:16px;font-size:12px;color:#9fc7e8;line-height:1.7}
-  @media (max-width:420px){ .dlBtn{font-size:17px;padding:15px 18px;letter-spacing:1px} }
-  @media (max-width:380px){ .dlPlat small{font-size:8.5px} .dlIcon{width:92px;height:92px} }
+  .dlOverlay{display:block;padding:0;background:#fff;color:#fff}
+  .dlHero{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;
+    padding:calc(14px + env(safe-area-inset-top)) 18px 92px;
+    background:
+      radial-gradient(120% 70% at 50% 106%, rgba(160,225,255,.42) 0%, rgba(70,155,220,.16) 46%, transparent 72%),
+      radial-gradient(90% 55% at 10% 60%, rgba(80,170,235,.26) 0%, transparent 66%),
+      linear-gradient(180deg,#04101f 0%,#072842 32%,#0a3c66 62%,#0f5688 100%)}
+  .dlHeader{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    width:100%;max-width:920px;margin:0 auto}
+  .dlBrand{display:flex;align-items:center;gap:10px;min-width:0}
+  .dlBrandIcon{width:42px;height:42px;border-radius:12px;display:block;border:1px solid rgba(255,255,255,.35);
+    box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .dlBrandText{display:flex;flex-direction:column;line-height:1;min-width:0}
+  .dlBrandText b{font-size:20px;letter-spacing:.2px;color:#fff;white-space:nowrap}
+  .dlBrandText small{font-size:9px;letter-spacing:2.2px;color:#9fd4ff;font-weight:800;margin-top:4px;white-space:nowrap}
+  .dlHeaderActions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .dlTopBtn{background:#fff;color:#0b2a47;font-weight:800;font-size:13px;padding:9px 16px;border-radius:10px;
+    box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  .dlTopBtn:hover{background:#eaf6ff}
+  .dlMenuBtn{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;
+    border:1px solid rgba(255,255,255,.16);line-height:1}
+  .dlMenuBtn:hover{background:rgba(255,255,255,.22)}
+  .dlMenu{position:absolute;top:calc(100% + 8px);right:0;min-width:196px;display:none;flex-direction:column;padding:6px;
+    background:#0b2f4f;border:1px solid rgba(150,210,255,.35);border-radius:14px;
+    box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:12}
+  .dlMenu.open{display:flex}
+  .dlMenu button{background:transparent;color:#eaf6ff;text-align:left;font-size:13.5px;font-weight:700;
+    padding:10px 12px;border-radius:9px}
+  .dlMenu button:hover{background:rgba(255,255,255,.1)}
+  .dlHeroBody{position:relative;z-index:2;width:100%;max-width:760px;margin:auto;padding:44px 0 24px}
+  .dlKicker{font-size:10.5px;font-weight:900;letter-spacing:2.2px;color:#9fd4ff;margin-bottom:14px}
+  .dlHeroBody h1{font-size:clamp(34px,8.6vw,58px);line-height:1.06;letter-spacing:-.5px;font-weight:900;
+    color:#fff;margin:0 0 18px;background:none;-webkit-text-fill-color:currentColor}
+  .dlHeroBody h1 span{color:#8fd0ff}
+  .dlLead{font-size:15.5px;line-height:1.65;color:#cfe7fb;max-width:560px;margin-bottom:26px}
+  .dlLead b{color:#fff}
+  .dlActions{display:flex;flex-direction:column;gap:10px;max-width:430px}
+  .dlPrimary{background:#fff;color:#0b2a47;font-size:16px;font-weight:900;letter-spacing:.3px;padding:16px 22px;
+    border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.28);transition:transform .12s,box-shadow .2s}
+  .dlPrimary:hover{transform:translateY(-1px);box-shadow:0 16px 38px rgba(0,0,0,.35)}
+  .dlPrimary:active{transform:scale(.98)}
+  .dlSecondary{background:rgba(255,255,255,.04);color:#fff;font-size:14px;font-weight:800;padding:14px 20px;
+    border-radius:12px;border:1.5px solid rgba(255,255,255,.6);transition:background .15s}
+  .dlSecondary:hover{background:rgba(255,255,255,.12)}
+  .dlHint{font-size:12.5px;line-height:1.65;color:#b9dcf5;margin:14px 0 0;max-width:430px;min-height:40px}
+  .dlHint b{color:#ffe18a}
+  .dlHeroLink{display:inline-block;margin-top:18px;color:#dff1ff;font-size:13.5px;font-weight:700;
+    text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(143,208,255,.8)}
+  .dlHeroLink:hover{color:#fff}
+  .dlWaves{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:110px;z-index:1;pointer-events:none}
+  .dlInfo{background:#fff;color:#0b1f35;padding:46px 20px calc(40px + env(safe-area-inset-bottom))}
+  .dlInfo>*{max-width:720px;margin-left:auto;margin-right:auto}
+  .dlInfo h2{font-size:clamp(26px,6vw,34px);font-weight:900;letter-spacing:-.3px;color:#0b1f35;margin-bottom:10px}
+  .dlInfoLead{font-size:14.5px;line-height:1.7;color:#687d90;margin-bottom:26px}
+  .dlFeatureList{display:flex;flex-direction:column;margin-bottom:26px}
+  .dlFeature{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #e7eef5}
+  .dlFeatIcon{font-size:24px;line-height:1.2;flex-shrink:0;width:34px;text-align:center}
+  .dlFeature b{display:block;font-size:14.5px;color:#0b1f35;margin-bottom:3px}
+  .dlFeature p{font-size:12.5px;line-height:1.6;color:#687d90;margin:0}
+  .dlInfoLink{display:inline-block;color:#0a5a99;font-size:13.5px;font-weight:800;
+    text-decoration:underline;text-underline-offset:4px;margin-bottom:34px}
+  .dlInfoLink:hover{color:#083f6c}
+  .dlInstallGuide{background:#eef6fd;border:1px solid #d9eaf7;border-radius:20px;padding:20px;scroll-margin-top:18px}
+  .dlInstallGuide h3{font-size:17px;font-weight:900;color:#0b1f35;margin-bottom:4px}
+  .dlGuideGrid{display:grid;gap:10px;margin:14px 0 16px}
+  .dlGuide{background:#fff;border-radius:14px;padding:12px 14px;border:1px solid #e2eef8}
+  .dlGuide b{font-size:13px;color:#0b1f35}
+  .dlGuide small{display:block;color:#687d90;font-size:11.5px;line-height:1.5;margin-top:2px}
+  .dlGuideBtn{width:100%;background:#0b2a47;color:#fff;font-weight:900;font-size:14px;padding:13px;border-radius:11px}
+  .dlGuideBtn:hover{background:#123c63}
+  .dlFooterCredit{margin-top:28px;text-align:center;font-size:12px;letter-spacing:2px;font-weight:700;color:#7d94a8}
+  .dlFooterCredit b{color:#b8860b;letter-spacing:3px}
+  @media (min-width:760px){
+    .dlHero{padding-left:32px;padding-right:32px;padding-bottom:110px}
+    .dlHeroBody{padding-top:60px}
+    .dlInfo{padding-left:32px;padding-right:32px}
+  }
+  @media (max-width:420px){
+    .dlHero{padding-left:16px;padding-right:16px}
+    .dlTopBtn{padding:9px 12px}
+    .dlBrandText b{font-size:18px}
+    .dlBrandText small{letter-spacing:1.6px}
+  }
   .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
   .lobbyBtn{background:rgba(255,255,255,.09);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
     padding:12px 26px;font-size:14px;font-weight:800;transition:all .15s}
@@ -207,33 +267,69 @@
 </div>
 
 <!-- LAYAR DOWNLOAD -->
-<div class="overlay" id="downloadScreen">
-  <div class="card dlCard">
-    <div class="dlIconWrap">
-      <img class="dlIcon" src="./icons/icon-192.png" alt="Ikon Dimana ini?">
-      <span class="dlIconBadge">⬇️</span>
-    </div>
-    <div class="dlTag">GAME GEOGRAFI • GRATIS • TANPA IKLAN</div>
-    <h1>DIMANA<br>INI?</h1>
-    <p class="subtitle">Lihat benderanya, tebak letaknya di peta dunia!<br>
-      <b style="color:#ffd84d"><span id="totalCountriesDl">198</span> negara · 6 mode · 15 ronde</b></p>
-    <div class="flagStrip">
-      <img src="https://flagcdn.com/w80/id.png" alt="Indonesia" loading="lazy">
-      <img src="https://flagcdn.com/w80/jp.png" alt="Jepang" loading="lazy">
-      <img src="https://flagcdn.com/w80/br.png" alt="Brasil" loading="lazy">
-      <img src="https://flagcdn.com/w80/fr.png" alt="Perancis" loading="lazy">
-      <img src="https://flagcdn.com/w80/ke.png" alt="Kenya" loading="lazy">
-      <img src="https://flagcdn.com/w80/au.png" alt="Australia" loading="lazy">
-    </div>
-    <button class="bigBtn dlBtn" id="downloadBtn">⬇️ DOWNLOAD SEKARANG</button>
-    <p class="dlHint" id="downloadHint">Download dulu, lalu buka app-nya dari layar utama. Main langsung dari browser belum tersedia.</p>
-    <div class="dlPlatforms">
-      <div class="dlPlat"><span class="pEmoji">🤖</span><b>Android</b><small>Chrome → Install app</small></div>
-      <div class="dlPlat"><span class="pEmoji">🍎</span><b>iPhone</b><small>Share → Add to Home Screen</small></div>
-      <div class="dlPlat"><span class="pEmoji">💻</span><b>Windows</b><small>Chrome/Edge → Install</small></div>
-    </div>
-    <p class="dlNote">📴 Setelah di-install, game bisa dibuka offline.<br>🔒 Tanpa akun, iklan, atau pelacakan.</p>
-    <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
+<div class="overlay dlOverlay" id="downloadScreen">
+  <div class="dlPage">
+    <section class="dlHero">
+      <header class="dlHeader">
+        <div class="dlBrand">
+          <img class="dlBrandIcon" src="./icons/icon-192.png" alt="">
+          <div class="dlBrandText"><b>Dimana</b><small>INI? · TINZX</small></div>
+        </div>
+        <div class="dlHeaderActions">
+          <button class="dlTopBtn" id="topInstallBtn" type="button">Install</button>
+          <button class="dlMenuBtn" id="dlMenuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+        </div>
+        <div class="dlMenu" id="dlMenu">
+          <button type="button" data-dl-action="download">⬇️ Download app</button>
+          <button type="button" data-dl-action="install">📲 Cara install</button>
+          <button type="button" data-dl-action="features">✨ Fitur game</button>
+        </div>
+      </header>
+
+      <div class="dlHeroBody">
+        <p class="dlKicker">GAME GEOGRAFI • GRATIS • TANPA IKLAN</p>
+        <h1>Tebak letak negara, <span>satu pin demi satu pin.</span></h1>
+        <p class="dlLead">Lihat benderanya, cari negaranya di peta, lalu taruh pin. Makin dekat tebakanmu, makin besar skormu.
+          <b><span id="totalCountriesDl">198</span> negara</b> · 6 wilayah · 15 ronde.</p>
+        <div class="dlActions">
+          <button class="dlPrimary" id="downloadBtn" type="button">⬇️ Download sekarang</button>
+          <button class="dlSecondary" id="howInstallBtn" type="button">📲 Cara install di HP / Windows</button>
+        </div>
+        <p class="dlHint" id="downloadHint">Download dulu, lalu buka app-nya dari layar utama. Main langsung dari browser belum tersedia.</p>
+        <a class="dlHeroLink" href="#dlFeatures" id="featuresLink">Lihat apa yang bisa kamu mainkan</a>
+      </div>
+
+      <svg class="dlWaves" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path fill="rgba(190,230,255,.14)" d="M0,96 C240,160 480,40 720,80 C960,120 1200,180 1440,110 L1440,220 L0,220 Z"/>
+        <path fill="rgba(140,205,255,.2)" d="M0,140 C260,90 520,190 780,150 C1040,110 1240,170 1440,140 L1440,220 L0,220 Z"/>
+        <path fill="#ffffff" d="M0,176 C300,140 520,210 820,182 C1080,158 1260,196 1440,176 L1440,220 L0,220 Z"/>
+      </svg>
+    </section>
+
+    <section class="dlInfo" id="dlFeatures">
+      <h2>Yang bisa kamu lakukan</h2>
+      <p class="dlInfoLead">Dari menebak benua sampai mengejar rekor, semuanya ada di satu app ringan yang bisa dibuka offline.</p>
+      <div class="dlFeatureList">
+        <div class="dlFeature"><span class="dlFeatIcon">🌍</span><div><b>198 negara, 6 wilayah</b><p>Main seluruh dunia atau pilih satu benua: Asia, Eropa, Amerika, Afrika, Oceania.</p></div></div>
+        <div class="dlFeature"><span class="dlFeatIcon">🎯</span><div><b>15 ronde, skor dari jarak</b><p>Semakin dekat pin ke negara aslinya, semakin besar poin yang kamu dapat.</p></div></div>
+        <div class="dlFeature"><span class="dlFeatIcon">🏆</span><div><b>Rekor per wilayah</b><p>Skor terbaikmu tersimpan di perangkat dan tampil di kartu lobby.</p></div></div>
+        <div class="dlFeature"><span class="dlFeatIcon">📴</span><div><b>Bisa offline</b><p>Setelah di-install, game tetap terbuka tanpa internet. Peta butuh koneksi saat area baru dibuka.</p></div></div>
+      </div>
+      <a class="dlInfoLink" href="#installGuide" id="installGuideLink">Lihat panduan install</a>
+
+      <div class="dlInstallGuide" id="installGuide">
+        <h3>📲 Cara install</h3>
+        <p class="dlHint" style="color:#687d90;min-height:0;margin:0">Pasang sekali, lalu buka dari layar utama seperti app biasa.</p>
+        <div class="dlGuideGrid">
+          <div class="dlGuide"><b>🤖 Android</b><small>Chrome → menu ⋮ → Install app / Tambahkan ke layar utama</small></div>
+          <div class="dlGuide"><b>🍎 iPhone / iPad</b><small>Safari → Share ⬆️ → Add to Home Screen</small></div>
+          <div class="dlGuide"><b>💻 Windows</b><small>Chrome / Edge → ikon install di address bar</small></div>
+        </div>
+        <button class="dlGuideBtn" id="guideDownloadBtn" type="button">⬇️ Download sekarang</button>
+      </div>
+
+      <p class="dlFooterCredit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
+    </section>
   </div>
 </div>
 
@@ -935,7 +1031,12 @@ window.addEventListener("load", function(){
   var dlScreen = document.getElementById("downloadScreen");
   var startScreen = document.getElementById("startScreen");
   var dlBtn = document.getElementById("downloadBtn");
+  var topInstallBtn = document.getElementById("topInstallBtn");
+  var guideDownloadBtn = document.getElementById("guideDownloadBtn");
+  var howInstallBtn = document.getElementById("howInstallBtn");
   var dlHint = document.getElementById("downloadHint");
+  var menuBtn = document.getElementById("dlMenuBtn");
+  var menu = document.getElementById("dlMenu");
   var deferredPrompt = null;
   var unlocked = false;
   var ua = navigator.userAgent;
@@ -971,29 +1072,66 @@ window.addEventListener("load", function(){
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
     deferredPrompt = e;
-    if(dlBtn) dlBtn.textContent = "⬇️ DOWNLOAD & INSTALL";
+    if(dlBtn) dlBtn.textContent = "⬇️ Download & install";
+    if(guideDownloadBtn) guideDownloadBtn.textContent = "⬇️ Download & install";
   });
   window.addEventListener("appinstalled", function(){
     deferredPrompt = null;
     unlockGame();
   });
 
-  if(dlBtn){
-    dlBtn.addEventListener("click", function(){
-      if(deferredPrompt){
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(choice){
-          deferredPrompt = null;
-          if(dlBtn) dlBtn.textContent = "⬇️ DOWNLOAD SEKARANG";
-          if(choice && choice.outcome === "dismissed"){
-            setHint("Install dibatalkan. Klik download lagi, atau pasang lewat menu browser (<b>⋮</b>) → <b>Install app</b>. 📲");
-          }
-        }).catch(function(){});
-      } else if(isIOS){
-        setHint("Di iPhone/iPad: buka di <b>Safari</b> → tombol <b>Share (⬆️)</b> → <b>Add to Home Screen</b>, lalu buka app dari layar utama. 📲");
-      } else {
-        setHint("Buka menu browser (<b>⋮</b>) → <b>Install app</b> / <b>Tambahkan ke layar utama</b>, lalu buka app dari layar utama / Start Menu. 📲");
-      }
+  function requestInstall(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice){
+        deferredPrompt = null;
+        if(dlBtn) dlBtn.textContent = "⬇️ Download sekarang";
+        if(guideDownloadBtn) guideDownloadBtn.textContent = "⬇️ Download sekarang";
+        if(choice && choice.outcome === "dismissed"){
+          setHint("Install dibatalkan. Klik download lagi, atau pasang lewat menu browser (<b>⋮</b>) → <b>Install app</b>. 📲");
+        }
+      }).catch(function(){});
+    } else if(isIOS){
+      setHint("Di iPhone/iPad: buka di <b>Safari</b> → tombol <b>Share (⬆️)</b> → <b>Add to Home Screen</b>, lalu buka app dari layar utama. 📲");
+    } else {
+      setHint("Buka menu browser (<b>⋮</b>) → <b>Install app</b> / <b>Tambahkan ke layar utama</b>, lalu buka app dari layar utama / Start Menu. 📲");
+    }
+  }
+
+  [dlBtn, topInstallBtn, guideDownloadBtn].forEach(function(btn){
+    if(btn) btn.addEventListener("click", requestInstall);
+  });
+
+  function scrollToId(id){
+    var el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  if(howInstallBtn) howInstallBtn.addEventListener("click", function(){ scrollToId("installGuide"); });
+  ["featuresLink","installGuideLink"].forEach(function(id){
+    var a = document.getElementById(id);
+    if(a) a.addEventListener("click", function(e){ e.preventDefault(); scrollToId(id === "featuresLink" ? "dlFeatures" : "installGuide"); });
+  });
+
+  if(menuBtn && menu){
+    menuBtn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var open = menu.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function(e){
+      if(menu.contains(e.target) || e.target === menuBtn) return;
+      menu.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
+    menu.querySelectorAll("[data-dl-action]").forEach(function(item){
+      item.addEventListener("click", function(){
+        menu.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        var action = item.getAttribute("data-dl-action");
+        if(action === "download") requestInstall();
+        else if(action === "install") scrollToId("installGuide");
+        else scrollToId("dlFeatures");
+      });
     });
   }
 })();
