@@ -838,19 +838,19 @@ function updateLobbySummary(){
 
 /* ================= PETA ================= */
 function initMap(){
-  map = L.map("map", {zoomControl:true, worldCopyJump:true, minZoom:2, maxZoom:12, zoomSnap:0.25,
-                      wheelPxPerZoomLevel:100, wheelDebounceTime:20,
-                      tap:true, bounceAtZoomLimits:false}).setView([20,0],2);
+  map = L.map("map", {zoomControl:true, worldCopyJump:true, minZoom:2, maxZoom:12,
+                      wheelPxPerZoomLevel:60, wheelDebounceTime:40,
+                      bounceAtZoomLimits:false}).setView([20,0],2);
   // Peta hijau ala Google Maps: Esri World Street Map (gratis, tanpa API key).
   // CATATAN: CARTO Voyager sekarang wajib API key (tile-nya watermark "API KEY REQUIRED"), jadi tidak dipakai.
   // Fallback otomatis ke OpenStreetMap standar kalau tile Esri gagal dimuat.
   const tileProviders = [
     {url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
      opts:{attribution:'Tiles &copy; Esri, Source: Esri, Maxar, Earthstar Geographics', maxZoom:19,
-           updateWhenZooming:false, keepBuffer:4}},
+           updateWhenIdle:false, keepBuffer:2}},
     {url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",
      opts:{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom:19,
-           updateWhenZooming:false, keepBuffer:4}}
+           updateWhenIdle:false, keepBuffer:2}}
   ];
   let tileIdx = 0, tileErr = 0, curTiles = null;
   function addTiles(){
