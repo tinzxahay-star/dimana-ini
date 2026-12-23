@@ -62,10 +62,31 @@ module.exports = async function handler(req, res) {
       .slice(0, 50);
   }
 
+  // Papan skor menyimpan SKOR TERBAIK tiap akun (hash lb_best: usernameLower -> entry JSON).
+  // Jadi benar 3 tercatat 3, lalu main lagi benar 4 otomatis naik menjadi 4 (tidak dobel).
   async function readAll() {
-    const d = await redis("/lrange/leaderboard/0/199");
-    const rows = Array.isArray(d.result) ? d.result : [];
-    return sortEntries(rows.map(function (s) { try { return JSON.parse(s); } catch (e) { return null; } }));
+    const byUser = {};
+    function consider(entry) {
+      if (!entry || !entry.name) return;
+      const key = String(entry.name).toLowerCase();
+      const old = byUser[key];
+      if (!old || entry.correct > old.correct || (entry.correct === old.correct && entry.score > old.score)) {
+        byUser[key] = entry;
+      }
+    }
+    try {
+      const h = await redis("/hgetall/lb_best");
+      const flat = Array.isArray(h.result) ? h.result : [];
+      for (let i = 0; i + 1 < flat.length; i += 2) {
+        try { consider(JSON.parse(flat[i + 1])); } catch (e) {}
+      }
+    } catch (e) {}
+    try {
+      const d = await redis("/lrange/leaderboard/0/199");
+      const rows = Array.isArray(d.result) ? d.result : [];
+      rows.forEach(function (s) { try { consider(JSON.parse(s)); } catch (e) {} });
+    } catch (e) {}
+    return sortEntries(Object.values(byUser));
   }
 
   function readBody() {
@@ -126,8 +147,19 @@ module.exports = async function handler(req, res) {
       const correct = Math.max(0, Math.min(100000, parseInt(b.correct, 10) || 0));
       const score = Math.max(0, Math.min(100000000, parseInt(b.score, 10) || 0));
       const entry = { name: name, correct: correct, score: score, ts: Date.now() };
-      await redis("/lpush/leaderboard/" + encodeURIComponent(JSON.stringify(entry)));
-      return res.status(200).json({ configured: true, entries: await readAll() });
+      // Hanya timpa catatan terbaik akun ini bila run kali ini lebih baik.
+      const prevRaw = await redis("/hget/lb_best/" + encodeURIComponent(lower)).then(function (d) { return d.result; }).catch(function () { return null; });
+      let better = true;
+      if (prevRaw) {
+        try {
+          const prev = JSON.parse(prevRaw);
+          better = correct > prev.correct || (correct === prev.correct && score > prev.score);
+        } catch (e) {}
+      }
+      if (better) {
+        await redis("/hset/lb_best/" + encodeURIComponent(lower) + "/" + encodeURIComponent(JSON.stringify(entry)));
+      }
+      return res.status(200).json({ configured: true, entries: await readAll(), improved: better });
     }
 
     return res.status(400).json({ error: "unknown_action" });
