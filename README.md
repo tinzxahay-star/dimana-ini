@@ -150,6 +150,7 @@ web gabut/
 ├── countries.js            # batas wilayah negara (Natural Earth) untuk diklik di peta
 ├── manifest.webmanifest    # metadata app (nama, ikon, warna) untuk install PWA
 ├── sw.js                   # service worker: cache offline
+├── vercel.json             # konfigurasi deploy Vercel (cache sw.js, tipe manifest)
 ├── bg-download.jpg         # background hero download (landscape / desktop)
 ├── bg-download-mobile.jpg  # crop portrait background untuk HP
 ├── icons/                  # ikon app (192, 512, maskable, apple-touch)
