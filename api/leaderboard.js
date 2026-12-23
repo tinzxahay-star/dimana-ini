@@ -4,8 +4,9 @@
    KV_REST_API_URL dan KV_REST_API_TOKEN otomatis ke project.
    Tanpa env itu, GET mengembalikan {configured:false} dan POST 503. */
 module.exports = async function handler(req, res) {
-  const url = process.env.KV_REST_API_URL;
-  const token = process.env.KV_REST_API_TOKEN;
+  // Vercel KV lama menyuntikkan KV_REST_API_*, storage Redis/Upstash baru menyuntikkan UPSTASH_REDIS_REST_*.
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || process.env.REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.REDIS_REST_TOKEN;
   if (!url || !token) {
     if (req.method === "GET") return res.status(200).json({ configured: false, entries: [] });
     return res.status(503).json({ error: "not_configured" });
