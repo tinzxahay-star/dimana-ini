@@ -290,6 +290,20 @@
     .dlBrandText b{font-size:18px}
     .dlBrandText small{letter-spacing:1.6px}
   }
+  .styleGrid{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px;max-width:540px}
+  .styleChip{background:rgba(255,255,255,.07);color:#dbeafe;border:1px solid rgba(125,211,252,.25);border-radius:999px;
+    padding:9px 14px;font-size:12.5px;font-weight:800;transition:all .15s}
+  .styleChip:hover{background:rgba(255,255,255,.14)}
+  .styleChip.active{background:linear-gradient(135deg,#ffd84d,#ff8a1e);color:#231300;border-color:#ffe89a}
+  #progressSummary,#dailyInfo{display:block;font-size:12px;font-weight:700;color:#a8d4f5;margin:0 auto 10px;max-width:480px;line-height:1.5}
+  #progressSummary b,#dailyInfo b{color:#ffd84d}
+  #dailyBtn{margin-bottom:12px}
+  #choicePanel{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,430px);pointer-events:auto}
+  .choiceBtn{background:linear-gradient(160deg,rgba(8,44,79,.96),rgba(7,30,53,.96));color:#fff;border:1px solid rgba(125,211,252,.4);
+    border-radius:14px;padding:13px 10px;font-size:14px;font-weight:900;letter-spacing:.3px}
+  .choiceBtn:hover{border-color:#ffd84d;background:rgba(255,216,77,.18)}
+  .choiceBtn:disabled{opacity:.6}
+  #hintBtn{pointer-events:auto}
   .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
   .lobbyBtn{background:rgba(255,255,255,.06);color:#dbeafe;border:1.5px solid rgba(255,255,255,.2);border-radius:999px;
     padding:12px 28px;font-size:13.5px;font-weight:800;letter-spacing:.5px;transition:all .15s}
@@ -381,6 +395,7 @@
       <div class="stat">🎮 Ronde <span id="roundTxt">1/5</span></div>
       <div class="stat">⭐ Skor <span id="scoreTxt">0</span></div>
       <div class="stat">🎯 Tebakan <span id="distTxt">—</span></div>
+      <div class="stat">🔥 Streak <span id="streakTxt">0</span></div>
       <button class="stat quitStat" id="quitBtn" title="Keluar ke lobby">🏠 Lobby</button>
     </div>
     <div id="timerWrap"><div id="timerBar"></div></div>
@@ -401,6 +416,8 @@
 <!-- Panel bawah -->
 <div id="bottomPanel" style="display:none">
   <div id="instruction">🗺️ <b>Klik negara</b> di peta yang sesuai dengan bendera di atas!</div>
+  <div id="choicePanel"></div>
+  <button id="hintBtn" class="lobbyBtn" type="button">💡 Hint zoom (-200 poin)</button>
   <button id="lockBtn" disabled>🔒 KUNCI JAWABAN (SPASI)</button>
   <button id="nextBtn">RONDE BERIKUTNYA ➜</button>
 </div>
@@ -432,9 +449,10 @@
           <b><span id="totalCountriesDl">198</span> negara</b> · 6 wilayah · 5 ronde.</p>
         <div class="dlActions">
           <button class="dlPrimary" id="downloadBtn" type="button">⬇️ Download sekarang</button>
+          <button class="dlSecondary" id="demoBtn" type="button">▶ Coba demo 3 ronde langsung di browser</button>
           <button class="dlSecondary" id="howInstallBtn" type="button">📲 Cara install di HP / Windows</button>
         </div>
-        <p class="dlHint" id="downloadHint">Download dulu, lalu buka app-nya dari layar utama. Main langsung dari browser belum tersedia.</p>
+        <p class="dlHint" id="downloadHint">Download dulu, lalu buka app-nya dari layar utama. Mau coba dulu? Tekan <b>demo</b> untuk 3 ronde langsung di browser — skor demo tidak disimpan.</p>
         <a class="dlHeroLink" href="#dlFeatures" id="featuresLink">Lihat apa yang bisa kamu mainkan</a>
       </div>
 
@@ -494,7 +512,16 @@
     <div class="modeTitle">PILIH WILAYAH</div>
     <div id="modeGrid"></div>
     <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
+    <span id="progressSummary"></span>
+    <div class="modeTitle">GAYA SOAL</div>
+    <div class="styleGrid" id="styleGrid">
+      <button class="styleChip" type="button" data-style="peta">🗺️ Klik Peta + Bendera</button>
+      <button class="styleChip" type="button" data-style="nama">🧭 Nama Saja (tanpa bendera)</button>
+      <button class="styleChip" type="button" data-style="pilihan">❓ Pilihan Ganda Bendera</button>
+    </div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
+    <button class="lobbyBtn" id="dailyBtn" type="button">📅 Tantangan Harian</button>
+    <span id="dailyInfo"></span>
     <button class="updateChip" id="updateChip" type="button" hidden>🔄 Versi baru tersedia · MUAT ULANG</button>
     <div class="howtoPanel">
       <div class="howtoRow"><span aria-hidden="true">⌨️</span><p><b>Tanpa mouse?</b> Tekan <b>SPASI</b> buat memilih negara di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab.</p></div>
@@ -523,6 +550,7 @@
     <div id="historyList"></div>
     <div class="endBtns">
       <button class="bigBtn" id="againBtn">🔄 MAIN LAGI</button>
+      <button class="lobbyBtn" id="shareBtn" type="button">📤 Bagikan hasil</button>
       <button class="lobbyBtn" id="lobbyBtn">🏠 KEMBALI KE LOBBY</button>
     </div>
   </div>
@@ -751,6 +779,7 @@ const EN_NAME_FIX = { tr:"Turkey", mm:"Myanmar", cd:"DR Congo", cg:"Republic of 
 let regionNames = null;
 try { regionNames = new Intl.DisplayNames(["en"], { type:"region" }); } catch(e){}
 COUNTRIES.forEach(function(c){
+  c.nameId = c.name; // nama Indonesia asli, disimpan sebelum ditimpa nama Inggris untuk label peta
   let en = EN_NAME_FIX[c.code];
   if(!en && regionNames){
     try {
@@ -767,7 +796,9 @@ function poolCountries(){
 }
 function isPoolCode(code){
   const c = COUNTRY_BY_CODE[code];
-  return !!c && (mode === "dunia" || c.benua === mode);
+  if(!c) return false;
+  if(typeof isDaily !== "undefined" && isDaily) return true;
+  return mode === "dunia" || c.benua === mode;
 }
 
 const BOUNDS = {
@@ -778,7 +809,14 @@ const BOUNDS = {
   afrika:  {b:[[-37,-20],[38,54]],  zoom:3},
   oceania: {b:[[-50,108],[2,182]],  zoom:3}
 };
-const TOTAL_ROUND = 5, ROUND_TIME = 30;
+const BASE_ROUND = 5, ROUND_TIME = 30;
+const HINT_COST = 200;
+let TOTAL_ROUND = BASE_ROUND; // demo di browser memakai 3 ronde
+let demoMode = false; // true saat main demo dari layar download (skor tidak disimpan)
+let isDaily = false; // true saat Tantangan Harian (soal tersimpan per tanggal)
+let streak = 0, hintUsed = false;
+let quizStyle = "peta"; // peta | nama | pilihan
+try { const s = localStorage.getItem("dimana-ini-style"); if(s === "nama" || s === "pilihan") quizStyle = s; } catch(e){}
 
 /* ================= STATE ================= */
 let map = null, countryLayer = null;
@@ -794,11 +832,36 @@ let results = [];
 const MODES = [
   {id:"dunia",   emoji:"🌍", name:"Seluruh Dunia"},
   {id:"asia",    emoji:"🌏", name:"Asia"},
-  {id:"eropa",   emoji:"🌍", name:"Eropa"},
+  {id:"eropa",   emoji:"🏰", name:"Eropa"},
   {id:"amerika", emoji:"🌎", name:"Amerika"},
-  {id:"afrika",  emoji:"🌍", name:"Afrika"},
+  {id:"afrika",  emoji:"🦁", name:"Afrika"},
   {id:"oceania", emoji:"🏝️", name:"Oceania"}
 ];
+/* Statistik belajar per negara (disimpan lokal): {code:{seen,correct}} */
+const STATS_KEY = "dimana-ini-stats-v1";
+function loadStats(){ try { return JSON.parse(localStorage.getItem(STATS_KEY) || "{}") || {}; } catch(e){ return {}; } }
+function saveStats(st){ try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch(e){} }
+function recordStat(code, correct){
+  const st = loadStats(); const r = st[code] || {seen:0, correct:0};
+  r.seen++; if(correct) r.correct++; st[code] = r; saveStats(st);
+}
+function dailyKey(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function getDailyBest(){ try { return parseInt(localStorage.getItem("dimana-ini-daily-"+dailyKey()) || "0",10) || 0; } catch(e){ return 0; } }
+function setDailyBest(v){ try { localStorage.setItem("dimana-ini-daily-"+dailyKey(), String(v)); } catch(e){} }
+function updateProgressSummary(){
+  const el = document.getElementById("progressSummary"); if(!el) return;
+  const st = loadStats(); let seen = 0, mastered = 0;
+  COUNTRIES.forEach(function(c){ const r = st[c.code]; if(r && r.seen){ seen++; if(r.correct > 0) mastered++; } });
+  el.innerHTML = seen ? "📚 Kemajuan belajarmu: <b>"+mastered+" / "+COUNTRIES.length+"</b> negara pernah benar dari "+seen+" negara yang sudah ditemui." : "📚 Belum ada riwayat belajar — main dulu, negara yang pernah kamu jawab benar akan tercatat di sini.";
+  const dEl = document.getElementById("dailyInfo");
+  if(dEl){ const b = getDailyBest(); dEl.innerHTML = b ? "📅 Tantangan hari ini "+dailyKey()+" · rekor hari ini: <b>"+b.toLocaleString("id-ID")+"</b> poin" : "📅 Tantangan hari ini "+dailyKey()+" · 5 negara sama untuk semua pemain hari ini."; }
+}
+function buildStyleLobby(){
+  document.querySelectorAll(".styleChip").forEach(function(b){
+    b.classList.toggle("active", b.dataset.style === quizStyle);
+    b.onclick = function(){ quizStyle = b.dataset.style; try{ localStorage.setItem("dimana-ini-style", quizStyle); }catch(e){} buildStyleLobby(); b.blur(); };
+  });
+}
 const BEST_KEY = "dimana-ini-best-v3-"; // format baru: jawaban benar/salah (1000 poin per jawaban benar)
 
 function getBest(m){
@@ -836,6 +899,8 @@ function buildLobby(){
     });
   });
   updateLobbySummary();
+  updateProgressSummary();
+  buildStyleLobby();
 }
 function selectMode(m){
   mode = m;
@@ -898,13 +963,14 @@ function countryStyle(code){
 }
 function dotStyle(code){
   if(phase === "revealed"){
-    if(current && code === current.code) return {radius:10, color:"#fff", weight:2, fillColor:"#22c55e", fillOpacity:1};
-    if(code === guessCode) return {radius:9, color:"#fff", weight:2, fillColor:"#ef4444", fillOpacity:1};
+    if(current && code === current.code) return {radius:12, color:"#fff", weight:2, fillColor:"#22c55e", fillOpacity:1};
+    if(code === guessCode) return {radius:11, color:"#fff", weight:2, fillColor:"#ef4444", fillOpacity:1};
   }
-  if(guessCode === code) return {radius:9, color:"#fff", weight:2, fillColor:"#3b82f6", fillOpacity:1};
+  if(guessCode === code) return {radius:11, color:"#fff", weight:2, fillColor:"#3b82f6", fillOpacity:1};
   // Titik negara kecil saat bermain dibuat tak terlihat (tetap bisa diklik),
   // supaya peta tidak penuh titik hijau. Saat hover baru muncul samar.
-  return {radius:8, stroke:false, fillColor:"#ffffff", fillOpacity:0};
+  // Radius hit-area dibuat besar (18px) supaya negara mikro tetap adil diklik di HP.
+  return {radius:18, stroke:false, fillColor:"#ffffff", fillOpacity:0};
 }
 function setupCountryLayer(){
   if(typeof COUNTRY_SHAPES !== "undefined"){
@@ -937,7 +1003,7 @@ function setupCountryLayer(){
     });
     dot.on("mouseover", function(){
       if(phase === "playing" && isPoolCode(c.code) && guessCode !== c.code){
-        dot.setStyle({radius:9, fillOpacity:.35});
+        dot.setStyle({radius:20, fillOpacity:.35});
       }
     });
     dot.on("mouseout", function(){ dot.setStyle(dotStyle(c.code)); });
@@ -952,6 +1018,7 @@ function refreshCountryStyles(){
 }
 function onCountryClick(code){
   if(phase !== "playing") return;
+  if(quizStyle === "pilihan"){ document.getElementById("instruction").innerHTML = "❓ Mode pilihan ganda — pilih nama negara di tombol bawah, bukan di peta."; return; }
   if(!isPoolCode(code)){
     document.getElementById("instruction").innerHTML =
       "🙈 Itu di luar wilayah mode ini. Pilih negara di <b>" + modeInfo(mode).name + "</b>.";
@@ -1060,9 +1127,19 @@ function haversineKm(a,b){
   return 2*R*Math.asin(Math.sqrt(s));
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+// Acak deterministik dari string (untuk Tantangan Harian: soal sama sepanjang hari ini).
+function seededShuffle(a, seedStr){
+  let h = 2166136261;
+  for(let i=0;i<seedStr.length;i++){ h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+  function rnd(){ h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }
+  const arr = a.slice();
+  for(let i=arr.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
 function buildQuestions(){
-  const pool = poolCountries();
+  const pool = isDaily ? COUNTRIES.slice() : poolCountries();
   if(!pool.length) return [];
+  if(isDaily) return seededShuffle(pool, "dimana-daily-"+dailyKey()).slice(0, TOTAL_ROUND);
   const qs = [];
   // Ambil tanpa pengulangan selama stok negara mencukupi (semua mode >= 5 negara).
   while(qs.length < TOTAL_ROUND){
@@ -1077,10 +1154,13 @@ function buildQuestions(){
 function flagTag(code){ return '<img class="inlineFlag" src="https://flagcdn.com/w160/'+code+'.png" alt="">'; }
 
 /* ================= GAME FLOW ================= */
-function startGame(){
+function startGame(opts){
+  isDaily = !!(opts && opts.daily === true);
+  if(isDaily){ demoMode = false; TOTAL_ROUND = BASE_ROUND; }
+  else if(!demoMode){ TOTAL_ROUND = BASE_ROUND; }
   questions = buildQuestions();
   if(!questions.length) return;
-  roundIndex = 0; score = 0; results = [];
+  roundIndex = 0; score = 0; results = []; streak = 0;
   document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("endScreen").classList.add("hidden");
   document.getElementById("hud").style.display = "block";
@@ -1091,11 +1171,20 @@ function startGame(){
 function backToLobby(){
   clearInterval(timerId); timerId = null;
   phase = "idle";
+  const wasDemo = demoMode;
+  demoMode = false; isDaily = false; TOTAL_ROUND = BASE_ROUND; streak = 0;
   clearGuessLayers();
   document.getElementById("hud").style.display = "none";
   document.getElementById("bottomPanel").style.display = "none";
   document.getElementById("resultCard").style.display = "none";
   document.getElementById("endScreen").classList.add("hidden");
+  if(wasDemo){
+    // Demo selesai/keluar: kembali ke gerbang download, game dikunci lagi.
+    document.getElementById("startScreen").classList.add("hidden");
+    const dl = document.getElementById("downloadScreen"); if(dl) dl.classList.remove("hidden");
+    document.getElementById("lockBtn").disabled = true;
+    return;
+  }
   document.getElementById("startScreen").classList.remove("hidden");
   document.getElementById("lockBtn").disabled = true;
   buildLobby();
@@ -1113,25 +1202,72 @@ function clearGuessLayers(){
   clearRevealLayers();
   refreshCountryStyles();
 }
+// Pilihan ganda: target + 3 pengecoh dari benua yang sama bila bisa.
+function buildChoicePanel(){
+  const panel = document.getElementById("choicePanel");
+  if(quizStyle !== "pilihan" || !current){ panel.style.display = "none"; panel.innerHTML = ""; return; }
+  const sameBenua = COUNTRIES.filter(function(c){ return c.code !== current.code && c.benua === current.benua; });
+  const others = COUNTRIES.filter(function(c){ return c.code !== current.code && c.benua !== current.benua; });
+  const picks = shuffle(sameBenua).slice(0,3);
+  while(picks.length < 3 && others.length){ const c = others.splice(Math.floor(Math.random()*others.length),1)[0]; if(c) picks.push(c); }
+  const opts = shuffle([current].concat(picks));
+  panel.innerHTML = "";
+  opts.forEach(function(c){
+    const b = document.createElement("button");
+    b.className = "choiceBtn"; b.type = "button"; b.textContent = c.name;
+    b.addEventListener("click", function(){
+      if(phase !== "playing") return;
+      guessCode = c.code; refreshCountryStyles();
+      panel.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+      lockAnswer();
+    });
+    panel.appendChild(b);
+  });
+  panel.style.display = "grid";
+}
+// Hint: zoom longgar ke wilayah target (tidak tepat di negara), potongan poin saat benar.
+function useHint(){
+  if(phase !== "playing" || hintUsed || !current) return;
+  hintUsed = true;
+  const btn = document.getElementById("hintBtn");
+  btn.disabled = true; btn.textContent = "💡 Hint dipakai (-"+HINT_COST+" poin bila benar)";
+  if(!map) return;
+  const layers = layersByCode[current.code]; const b = L.latLngBounds([]);
+  if(layers && layers.length) layers.forEach(function(l){ b.extend(l.getBounds()); });
+  else b.extend([current.lat, current.lng]);
+  if(b.isValid()){ map.stop(); map.flyToBounds(b.pad(2.2), {duration:0.8, maxZoom:3}); }
+  document.getElementById("instruction").innerHTML = "💡 Peta dizoom ke wilayahnya — cari negaranya di sekitar situ! (poin dipotong "+HINT_COST+" bila benar)";
+}
 function startRound(){
   clearGuessLayers();
   current = questions[roundIndex];
   phase = "playing";
-  document.getElementById("lockBtn").style.display = "block";
+  hintUsed = false;
+  const hintBtn = document.getElementById("hintBtn");
+  hintBtn.disabled = false; hintBtn.textContent = "💡 Hint zoom (-"+HINT_COST+" poin)";
+  hintBtn.style.display = quizStyle === "pilihan" ? "none" : "block";
+  document.getElementById("lockBtn").style.display = quizStyle === "pilihan" ? "none" : "block";
   document.getElementById("lockBtn").disabled = true;
   document.getElementById("nextBtn").style.display = "none";
   document.getElementById("resultCard").style.display = "none";
-  document.getElementById("instruction").innerHTML =
-    "🗺️ <b>Klik negara</b> di peta yang sesuai dengan bendera di atas!";
+  document.getElementById("instruction").innerHTML = quizStyle === "pilihan"
+    ? "❓ Bendera apa ini? Pilih <b>nama negara</b> yang benar di tombol bawah!"
+    : quizStyle === "nama"
+      ? "🧭 Tanpa bendera — <b>klik negara</b> yang namanya tertulis di atas!"
+      : "🗺️ <b>Klik negara</b> di peta yang sesuai dengan bendera di atas!";
+  buildChoicePanel();
   const fi = document.getElementById("flagImg");
+  fi.style.display = quizStyle === "nama" ? "none" : "block";
   fi.src = "https://flagcdn.com/w320/"+current.code+".png";
   fi.alt = "Bendera "+current.name;
   // Preload bendera ronde berikutnya biar ganti ronde tidak berkedip.
   const nxt = questions[roundIndex+1];
   if(nxt){ const im = new Image(); im.src = "https://flagcdn.com/w320/"+nxt.code+".png"; }
-  document.getElementById("countryName").textContent = current.name.toUpperCase();
-  document.getElementById("countryHint").textContent =
-    mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Cari di benua "+modeInfo(mode).name+"! Klik negaranya 👇";
+  document.getElementById("countryName").textContent = quizStyle === "pilihan" ? "BENDERA APA INI?" : current.name.toUpperCase();
+  const idName = (current.nameId && current.nameId.toLowerCase() !== current.name.toLowerCase()) ? " · 🇮🇩 "+current.nameId : "";
+  document.getElementById("countryHint").textContent = quizStyle === "pilihan"
+    ? "Pilih nama yang benar di tombol bawah! ⏱️"
+    : (isDaily ? "📅 Tantangan Harian — cari di seluruh dunia! 👇" : (mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Cari di benua "+modeInfo(mode).name+"! Klik negaranya 👇")) + idName;
   updateHud();
   document.getElementById("distTxt").textContent = "—";
   document.getElementById("distTxt").title = "";
@@ -1150,6 +1286,7 @@ function updateHud(){
     void scoreEl.offsetWidth; // paksa animasi ulang
     scoreEl.classList.add("bump");
   }
+  const stEl = document.getElementById("streakTxt"); if(stEl) stEl.textContent = streak;
   const dots = document.getElementById("roundDots");
   if(dots) dots.innerHTML = Array.from({length:TOTAL_ROUND}, function(_, i){
     return '<span class="dot' + (i < roundIndex ? ' done' : i === roundIndex ? ' now' : '') + '"></span>';
@@ -1211,8 +1348,17 @@ function reveal(hasGuess){
   document.getElementById("lockBtn").disabled = true;
   const picked = hasGuess ? COUNTRY_BY_CODE[guessCode] : null;
   const correct = !!(hasGuess && guessCode === current.code);
-  const pts = correct ? 1000 : 0;
+  // Skor: dasar 1000 untuk negara benar + bonus kecepatan (sisa detik x10)
+  // + bonus streak berturut-turut; hint memotong 200 bila benar. Salah/tidak jawab = 0.
+  const timeBonus = correct ? Math.floor(Math.max(0, timeLeft)) * 10 : 0;
+  const streakBonus = correct ? Math.min(streak * 50, 200) : 0;
+  let pts = 0;
+  if(correct){ pts = Math.max(200, 1000 + timeBonus + streakBonus - (hintUsed ? HINT_COST : 0)); streak++; }
+  else { streak = 0; }
   score += pts;
+  recordStat(current.code, correct);
+  const hb = document.getElementById("hintBtn"); if(hb) hb.style.display = "none";
+  const cp = document.getElementById("choicePanel"); if(cp){ cp.style.display = "none"; }
 
   refreshCountryStyles();
   // Salah: tampilkan tebakan dan jawaban sekaligus biar bisa dibandingkan.
@@ -1226,10 +1372,11 @@ function reveal(hasGuess){
   updateHud();
 
   document.getElementById("resultTitle").textContent = correct ? "TEPAT! 🎉" : hasGuess ? "SALAH 😅" : "TIDAK MENEBAK 😅";
+  const idSuffix = (current.nameId && current.nameId.toLowerCase() !== current.name.toLowerCase()) ? " ("+current.nameId+")" : "";
   document.getElementById("resultBody").innerHTML = correct
-    ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> — kamu klik negara yang benar! ✅"
+    ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b>"+idSuffix+" — kamu klik negara yang benar! ✅<br>1000 dasar + "+timeBonus+" kecepatan + "+streakBonus+" streak"+(hintUsed ? " − "+HINT_COST+" hint" : "")+" = <b>+"+pts+"</b>"
     : hasGuess
-      ? flagTag(current.code)+"Jawabannya <b>"+current.name.toUpperCase()+"</b>.<br>Kamu memilih <b>"+picked.name+"</b>"+
+      ? flagTag(current.code)+"Jawabannya <b>"+current.name.toUpperCase()+"</b>"+idSuffix+".<br>Kamu memilih <b>"+picked.name+"</b>"+
         (gapKm ? " (± "+gapKm.toLocaleString("id-ID")+" km dari jawaban)." : ".")
       : flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b>.<br>Waktu habis — klik lebih cepat ya!";
   document.getElementById("resultPts").textContent = "+"+pts+" poin ⭐";
@@ -1258,15 +1405,16 @@ function showEnd(){
   else if(score>=1000){ rank="Butuh Jalan-Jalan 😅"; sub="Sering-sering lihat peta dunia ya!"; }
   else { rank="Tukang Nyasar 😵‍💫"; sub="Yuk keliling dunia dulu pakai peta!"; }
 
-  const prevBest = getBest(mode);
-  const newRecord = score > prevBest;
-  if(newRecord) setBest(mode, score);
+  let newRecord = false;
+  if(demoMode){ /* skor demo tidak disimpan */ }
+  else if(isDaily){ newRecord = score > getDailyBest(); if(newRecord) setDailyBest(score); }
+  else { const prevBest = getBest(mode); newRecord = score > prevBest; if(newRecord) setBest(mode, score); }
 
   document.getElementById("finalScore").textContent = score.toLocaleString("id-ID");
   document.getElementById("finalAvg").textContent = correctCount + " / " + TOTAL_ROUND;
   document.getElementById("finalNear").textContent = acc + "%";
   document.getElementById("rankText").textContent = rank;
-  document.getElementById("rankSub").textContent = (newRecord ? "🏆 REKOR BARU! " : "") + sub;
+  document.getElementById("rankSub").textContent = (demoMode ? "▶ Mode demo — skor tidak disimpan. Download app untuk rekor resmi! " : isDaily ? "📅 Tantangan Harian "+dailyKey()+" · " : "") + (newRecord ? "🏆 REKOR BARU! " : "") + sub;
   document.getElementById("historyList").innerHTML = results.map((r,i)=>
     "<div><span>"+(i+1)+". "+flagTag(r.code)+" <b>"+r.name+"</b></span><span>"+(r.correct?"✅ Benar":"❌ Salah")+" &bull; +"+r.pts+"⭐</span></div>"
   ).join("");
@@ -1322,8 +1470,19 @@ function handleSpaceKey(e){
 window.addEventListener("keydown", handleSpaceKey);
 
 /* ================= EVENT ================= */
-document.getElementById("startBtn").addEventListener("click", startGame);
-document.getElementById("againBtn").addEventListener("click", startGame);
+document.getElementById("startBtn").addEventListener("click", function(){ startGame(); });
+document.getElementById("againBtn").addEventListener("click", function(){ startGame({daily:isDaily}); });
+document.getElementById("hintBtn").addEventListener("click", useHint);
+document.getElementById("dailyBtn").addEventListener("click", function(){ startGame({daily:true}); });
+document.getElementById("shareBtn").addEventListener("click", function(){
+  const btn = this;
+  const correctCount = results.filter(function(r){return r.correct;}).length;
+  const txt = "🌍 Dimana ini? — Skorku "+score.toLocaleString("id-ID")+" poin ("+correctCount+"/"+TOTAL_ROUND+" benar)"+(isDaily?" · 📅 Tantangan Harian "+dailyKey():"")+". Berani lawan?";
+  const done = function(m){ btn.textContent = m; setTimeout(function(){ btn.textContent = "📤 Bagikan hasil"; }, 2500); };
+  if(navigator.share){ navigator.share({title:"Dimana ini?", text:txt}).then(function(){ done("✅ Sudah dibagikan"); }).catch(function(){}); }
+  else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ done("✅ Teks disalin!"); }).catch(function(){ done("📋 Gagal menyalin"); }); }
+  else { done("📋 "+txt); }
+});
 document.getElementById("lobbyBtn").addEventListener("click", backToLobby);
 document.getElementById("quitBtn").addEventListener("click", function(){
   if(confirm("Keluar ke lobby? Permainan ini akan dihentikan.")) backToLobby();
@@ -1385,6 +1544,13 @@ window.addEventListener("load", function(){
   var dlScreen = document.getElementById("downloadScreen");
   var startScreen = document.getElementById("startScreen");
   var dlBtn = document.getElementById("downloadBtn");
+  var demoBtn = document.getElementById("demoBtn");
+  if(demoBtn) demoBtn.addEventListener("click", function(){
+    // Demo 3 ronde langsung di browser: kunci gerbang dibuka untuk sesi ini saja,
+    // skor tidak disimpan sebagai rekor. Keluar dari demo mengunci lagi (backToLobby).
+    demoMode = true; isDaily = false; TOTAL_ROUND = 3;
+    unlockGame();
+  });
   var topInstallBtn = document.getElementById("topInstallBtn");
   var guideDownloadBtn = document.getElementById("guideDownloadBtn");
   var howInstallBtn = document.getElementById("howInstallBtn");
