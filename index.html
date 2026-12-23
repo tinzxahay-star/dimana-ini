@@ -28,99 +28,170 @@
 
   /* ---------- HUD ATAS ---------- */
   #hud{position:absolute;top:0;left:0;right:0;z-index:1000;pointer-events:none;padding:10px 10px 0;padding-top:calc(10px + env(safe-area-inset-top))}
-  #flagPanel{background:linear-gradient(135deg,rgba(6,24,43,.96),rgba(10,52,94,.96));border:1px solid rgba(96,180,255,.45);
-    border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px 14px 12px;max-width:640px;margin:0 auto;pointer-events:auto}
-  #flagRow{display:flex;align-items:center;justify-content:center;gap:12px}
+  #flagPanel{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(7,30,53,.95),rgba(8,44,79,.95));
+    border:1px solid rgba(125,211,252,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-radius:22px;box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+    padding:12px 16px;max-width:640px;margin:0 auto;pointer-events:auto}
+  #flagPanel::after{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(125,211,252,.75),transparent)}
+  #flagRow{display:flex;align-items:center;justify-content:center;gap:14px}
   #flagEmoji{font-size:52px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-  #flagImg{width:92px;height:62px;object-fit:contain;padding:2px;border-radius:10px;border:2px solid rgba(255,255,255,.75);
-    box-shadow:0 6px 16px rgba(0,0,0,.5);flex-shrink:0;background:#fff}
+  #flagImg{width:92px;height:62px;object-fit:contain;padding:3px;border-radius:12px;border:1px solid rgba(255,255,255,.75);
+    box-shadow:0 8px 22px rgba(0,0,0,.45);flex-shrink:0;background:#fff}
   .inlineFlag{height:17px;width:auto;border-radius:3px;vertical-align:-3px;margin-right:5px;border:1px solid rgba(255,255,255,.6)}
-  #countryName{font-size:26px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#fff;line-height:1.05}
-  #countryHint{font-size:12px;color:#8fd0ff;font-weight:600;letter-spacing:.5px}
-  #statsRow{display:flex;gap:8px;justify-content:center;margin-top:9px;flex-wrap:wrap}
-  .stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:800}
-  .stat span{color:#ffd84d}
+  #countryName{font-size:26px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#fff;line-height:1.05;
+    text-shadow:0 2px 12px rgba(0,0,0,.4)}
+  #countryHint{font-size:12px;color:#8fd0ff;font-weight:700;letter-spacing:.3px;margin-top:4px}
+  #statsRow{display:flex;gap:7px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .stat{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);
+    border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#dbeafe}
+  .stat span{color:#ffd84d;font-weight:900}
+  .stat span.bump{animation:bump .4s ease}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35);color:#fff}100%{transform:scale(1)}}
   .quitStat{background:rgba(255,90,90,.16);border-color:rgba(255,120,120,.38);color:#ffd0d0;pointer-events:auto}
   .quitStat:hover{background:rgba(255,90,90,.32)}
-  #timerWrap{height:8px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:10px;overflow:hidden}
-  #timerBar{height:100%;width:100%;background:linear-gradient(90deg,#2ee66b,#a6f750);border-radius:99px;transition:width .1s linear}
-  #timerBar.low{background:linear-gradient(90deg,#ff4757,#ff8b3d)}
-  #timerText{text-align:center;font-size:12px;font-weight:800;color:#bfe3ff;margin-top:4px;letter-spacing:1px}
-  #timerText.low{color:#ff7b7b}
+  #timerWrap{position:relative;height:10px;background:rgba(255,255,255,.12);border-radius:99px;margin-top:11px;
+    overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+  #timerBar{height:100%;width:100%;background:linear-gradient(90deg,#2ee66b,#a6f750);border-radius:99px;
+    transition:width .1s linear;box-shadow:0 0 14px rgba(46,230,107,.6)}
+  #timerBar.low{background:linear-gradient(90deg,#ff4757,#ff8b3d);box-shadow:0 0 16px rgba(255,71,87,.65);
+    animation:timerPulse .8s ease-in-out infinite}
+  @keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.7}}
+  #timerMeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+  #timerText{font-size:11.5px;font-weight:900;color:#bfe3ff;letter-spacing:1px}
+  #timerText.low{color:#ff8b8b}
+  #roundDots{display:flex;gap:5px}
+  #roundDots .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .2s}
+  #roundDots .dot.done{background:#2ee66b}
+  #roundDots .dot.now{background:#ffd84d;box-shadow:0 0 0 3px rgba(255,216,77,.25);transform:scale(1.15)}
 
   /* ---------- PANEL BAWAH ---------- */
   #bottomPanel{position:absolute;left:0;right:0;bottom:0;z-index:1000;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-  #instruction{background:rgba(6,24,43,.92);border:1px solid rgba(96,180,255,.4);border-radius:14px;padding:9px 16px;
-    font-size:14px;font-weight:700;text-align:center;max-width:560px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #instruction{background:rgba(6,24,43,.92);border:1px solid rgba(96,180,255,.32);border-radius:16px;padding:10px 16px;
+    font-size:13.5px;font-weight:700;line-height:1.45;text-align:center;max-width:560px;pointer-events:auto;
+    box-shadow:0 10px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   #instruction b{color:#ffd84d}
-  #lockBtn{background:linear-gradient(135deg,#ffb020,#ff7b1c);color:#231300;font-size:18px;font-weight:900;letter-spacing:1px;
-    padding:15px 38px;border-radius:999px;box-shadow:0 8px 22px rgba(255,140,0,.45);pointer-events:auto;transition:transform .1s}
-  #lockBtn:not(:disabled):hover{transform:scale(1.05)}
+  #lockBtn,#nextBtn{position:relative;overflow:hidden;pointer-events:auto;letter-spacing:1.2px;text-transform:uppercase}
+  #lockBtn{background:linear-gradient(135deg,#ffcf3d,#ff8a1e);color:#2a1600;font-size:17px;font-weight:900;
+    padding:16px 40px;border-radius:999px;box-shadow:0 12px 28px rgba(255,138,30,.45),inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .12s,box-shadow .2s}
+  #lockBtn:not(:disabled):hover{transform:translateY(-2px) scale(1.02);box-shadow:0 16px 34px rgba(255,138,30,.55),inset 0 1px 0 rgba(255,255,255,.55)}
   #lockBtn:not(:disabled):active{transform:scale(.97)}
-  #nextBtn{background:linear-gradient(135deg,#22c55e,#0ea968);color:#fff;font-size:17px;font-weight:900;letter-spacing:1px;
-    padding:14px 36px;border-radius:999px;box-shadow:0 8px 22px rgba(34,197,94,.45);pointer-events:auto;display:none}
-  #nextBtn:hover{transform:scale(1.05)}
+  #nextBtn{background:linear-gradient(135deg,#34e07a,#0ea968);color:#fff;font-size:16px;font-weight:900;
+    padding:15px 38px;border-radius:999px;box-shadow:0 12px 28px rgba(34,197,94,.45),inset 0 1px 0 rgba(255,255,255,.4);display:none}
+  #nextBtn:hover{transform:translateY(-2px) scale(1.02)}
+  #lockBtn::after,#nextBtn::after,.bigBtn::after{content:"";position:absolute;top:0;left:-60%;width:38%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);
+    animation:shine 3.4s ease-in-out infinite;pointer-events:none}
+  @keyframes shine{0%,55%{left:-60%}80%,100%{left:135%}}
 
   /* Kartu hasil */
-  #resultCard{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:1100;width:min(92vw,430px);
-    background:linear-gradient(160deg,#08233f,#0b3d68);border:2px solid #ffd84d;border-radius:20px;padding:16px 18px;
-    text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none;max-height:calc(100dvh - 250px);overflow-y:auto;
-    animation:cardIn .22s ease}
+  #resultCard{position:absolute;left:50%;transform:translateX(-50%);bottom:100px;z-index:1100;width:min(92vw,430px);
+    background:linear-gradient(165deg,rgba(8,35,63,.98),rgba(9,52,92,.98));border:1px solid rgba(255,216,77,.5);border-radius:24px;
+    padding:18px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);
+    display:none;max-height:calc(100dvh - 250px);overflow-y:auto;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    animation:cardIn .26s cubic-bezier(.2,.9,.3,1.1)}
+  #resultCard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% -20%,rgba(255,216,77,.18),transparent 60%)}
   @keyframes cardIn{from{opacity:0;transform:translateX(-50%) translateY(12px) scale(.96)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
   #resultCard h3{font-size:22px;color:#ffd84d;letter-spacing:.5px}
-  #resultCard p{font-size:14px;color:#cfe9ff;margin-top:5px;line-height:1.45}
-  #resultCard .big{font-size:19px;font-weight:900;color:#fff}
-  #resultCard .pts{font-size:26px;font-weight:900;color:#2ee66b}
+  #resultCard p{font-size:13.5px;color:#cfe9ff;margin-top:6px;line-height:1.5}
+  #resultCard .big{font-size:18px;font-weight:900;color:#fff}
+  #resultCard .pts{font-size:28px;font-weight:900;color:#5cf08a;margin-top:8px;text-shadow:0 2px 16px rgba(46,230,107,.35)}
 
   /* Pin kustom (divIcon) */
-  .pin{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;
-    border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5);animation:pinDrop .28s cubic-bezier(.2,.9,.3,1.3)}
+  .pin{position:relative;width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;
+    border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.5);animation:pinDrop .3s cubic-bezier(.2,.9,.3,1.35)}
   .pin span{transform:rotate(45deg);font-size:17px}
-  .pin.guess{background:#2563eb}
-  .pin.answer{background:#16a34a}
-  .pin.miss{background:#dc2626}
+  .pin.guess{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+  .pin.answer{background:linear-gradient(135deg,#22c55e,#15803d)}
+  .pin.miss{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+  .pin.answer::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(46,230,107,.75);
+    animation:pinPulse 1.6s ease-out infinite;pointer-events:none}
+  @keyframes pinPulse{0%{transform:scale(.62);opacity:.9}100%{transform:scale(1.45);opacity:0}}
   @keyframes pinDrop{from{transform:rotate(-45deg) scale(.5);opacity:0}to{transform:rotate(-45deg) scale(1);opacity:1}}
-  .leaflet-popup-content-wrapper{background:#08233f;color:#fff;border-radius:14px;border:1px solid #60b4ff}
+  .leaflet-popup-content-wrapper{background:#08233f;color:#fff;border-radius:16px;border:1px solid rgba(125,211,252,.5);
+    box-shadow:0 14px 34px rgba(0,0,0,.5)}
   .leaflet-popup-tip{background:#08233f}
-  .leaflet-popup-content{font-size:14px;text-align:center;line-height:1.5}
+  .leaflet-popup-content{font-size:13.5px;text-align:center;line-height:1.55}
   .leaflet-popup-content b{color:#ffd84d}
   .leaflet-control-zoom a{background:#08233f!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
 
   /* ---------- LAYAR AWAL & AKHIR ---------- */
-  .overlay{position:absolute;inset:0;z-index:2000;display:flex;justify-content:center;padding:16px;
-    background:radial-gradient(1000px 600px at 50% -10%,#14508c 0%,#08233f 55%,#04101f 100%);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .overlay{position:absolute;inset:0;z-index:2000;display:flex;justify-content:center;padding:18px;
+    background:
+      radial-gradient(900px 520px at 15% -8%,rgba(56,189,248,.24),transparent 62%),
+      radial-gradient(760px 480px at 92% 4%,rgba(255,177,32,.16),transparent 58%),
+      radial-gradient(1000px 720px at 50% 112%,rgba(15,86,136,.6),transparent 68%),
+      linear-gradient(180deg,#03101f 0%,#04182c 48%,#030c17 100%);
+    overflow-y:auto;-webkit-overflow-scrolling:touch}
   .overlay.hidden{display:none}
-  .card{width:min(94vw,620px);text-align:center;animation:pop .35s ease;margin:auto}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
-  .globe{font-size:72px;animation:bounce 1.6s ease-in-out infinite;display:inline-block}
-  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-  h1{font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:1px;line-height:1.08;margin:8px 0 6px;
-    background:linear-gradient(90deg,#7dd3fc,#fff,#ffd84d);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .subtitle{color:#a8d4f5;font-size:15px;line-height:1.5;margin-bottom:18px}
-  .modeTitle{font-size:13px;font-weight:900;letter-spacing:2px;color:#8fd0ff;margin-bottom:10px}
-  #modeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:540px;margin:0 auto 14px}
-  .modeCard{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 13px;
-    background:rgba(255,255,255,.07);color:#dbeafe;border:2px solid rgba(255,255,255,.16);border-radius:16px;transition:all .15s}
-  .modeCard:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
-  .modeCard .mcEmoji{font-size:24px;line-height:1;flex-shrink:0}
+  #startScreen::before,#endScreen::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(125,211,252,.16) 1px,transparent 1.4px);background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 18%,transparent 72%);
+    mask-image:radial-gradient(ellipse at 50% 0%,#000 18%,transparent 72%)}
+  .card{position:relative;z-index:1;width:min(94vw,620px);text-align:center;animation:pop .4s cubic-bezier(.2,.9,.3,1.1);margin:auto;padding:8px 0 24px}
+  @keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  .logoBadge{position:relative;width:110px;height:110px;margin:0 auto 12px;padding:10px;border-radius:34px;
+    background:linear-gradient(160deg,rgba(125,211,252,.2),rgba(255,216,77,.12));
+    border:1px solid rgba(125,211,252,.3);
+    box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);
+    animation:floaty 4s ease-in-out infinite}
+  .logoBadge::before{content:"";position:absolute;inset:-22px;border-radius:50%;z-index:-1;filter:blur(4px);
+    background:radial-gradient(circle,rgba(56,189,248,.35),transparent 68%)}
+  .logoBadge.gold{background:linear-gradient(160deg,rgba(255,216,77,.22),rgba(255,138,30,.12));border-color:rgba(255,216,77,.38)}
+  .logoBadge.gold::before{background:radial-gradient(circle,rgba(255,190,60,.4),transparent 68%)}
+  .logoMark{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .brandTag{font-size:10.5px;font-weight:900;letter-spacing:3px;color:#8fd0ff;margin-bottom:8px}
+  h1{font-size:clamp(38px,10vw,56px);font-weight:900;letter-spacing:.5px;line-height:1.02;margin:2px 0 10px;
+    background:linear-gradient(100deg,#7dd3fc,#fff 55%,#ffd84d);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 24px rgba(56,189,248,.25))}
+  h1 .accent{background:linear-gradient(100deg,#ffd84d,#ff8a1e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{color:#a8d4f5;font-size:14.5px;line-height:1.6;margin-bottom:18px}
+  .subtitle b{color:#ffd84d}
+  .quickFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto 20px}
+  .fact{background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(125,211,252,.18);
+    border-radius:14px;padding:9px 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .fact b{display:block;font-size:16px;font-weight:900;color:#fff;letter-spacing:.3px}
+  .fact span{display:block;font-size:9.5px;letter-spacing:1.1px;font-weight:800;color:#8fd0ff;text-transform:uppercase;margin-top:2px}
+  .modeTitle{display:flex;align-items:center;gap:10px;justify-content:center;font-size:10.5px;font-weight:900;
+    letter-spacing:2.5px;color:#8fd0ff;margin-bottom:12px}
+  .modeTitle::before,.modeTitle::after{content:"";height:1px;width:34px;
+    background:linear-gradient(90deg,transparent,rgba(143,208,255,.6))}
+  .modeTitle::after{transform:scaleX(-1)}
+  #modeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:540px;margin:0 auto 12px}
+  .modeCard{position:relative;display:flex;align-items:center;gap:11px;text-align:left;padding:11px 13px;
+    background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:#dbeafe;
+    border:1px solid rgba(125,211,252,.2);border-radius:16px;
+    transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.18)}
+  .modeCard:hover{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+    border-color:rgba(125,211,252,.45);transform:translateY(-2px)}
+  .modeCard .mcEmoji{font-size:22px;line-height:1;flex-shrink:0;width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+    border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09)}
   .modeCard .mcMain{display:flex;flex-direction:column;min-width:0}
-  .modeCard .mcName{font-size:14px;font-weight:900;color:#fff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .modeCard .mcCount{font-size:11px;font-weight:700;color:#8fd0ff;margin-top:1px}
-  .modeCard .mcBest{display:none;font-size:10.5px;font-weight:800;color:#ffd84d;margin-top:2px}
+  .modeCard .mcName{font-size:13.5px;font-weight:900;color:#fff;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modeCard .mcCount{font-size:10.5px;font-weight:700;color:#8fd0ff;margin-top:1px}
+  .modeCard .mcBest{display:none;font-size:10px;font-weight:800;color:#ffd84d;margin-top:2px}
   .modeCard.hasBest .mcBest{display:block}
-  .modeCard .mcCheck{position:absolute;top:7px;right:9px;display:none;font-size:14px;font-weight:900}
-  .modeCard.active{background:linear-gradient(135deg,#ffb020,#ff7b1c);border-color:#ffd84d;box-shadow:0 6px 18px rgba(255,140,0,.4)}
-  .modeCard.active .mcName,.modeCard.active .mcBest{color:#231300}
-  .modeCard.active .mcCount{color:#5b3a00}
-  .modeCard.active .mcCheck{display:block}
+  .modeCard .mcCheck{position:absolute;top:8px;right:10px;display:none;font-size:13px;font-weight:900}
+  .modeCard.active{background:linear-gradient(135deg,#ffd84d,#ff8a1e);border-color:#ffe89a;
+    box-shadow:0 10px 26px rgba(255,140,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+  .modeCard.active .mcEmoji{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.45)}
+  .modeCard.active .mcName{color:#231300}
+  .modeCard.active .mcBest,.modeCard.active .mcCount{color:#5b3a00}
+  .modeCard.active .mcCheck{display:block;color:#231300}
   .modeCard[data-mode="dunia"]{grid-column:1/-1;padding:13px 16px}
-  .modeCard[data-mode="dunia"] .mcEmoji{font-size:30px}
-  #lobbySummary{font-size:12.5px;font-weight:700;color:#a8d4f5;margin:0 0 14px}
+  .modeCard[data-mode="dunia"] .mcEmoji{font-size:26px;width:44px;height:44px}
+  #lobbySummary{display:inline-block;font-size:12px;font-weight:700;color:#a8d4f5;margin:0 0 16px;padding:6px 14px;
+    border-radius:999px;background:rgba(125,211,252,.08);border:1px solid rgba(125,211,252,.16)}
   #lobbySummary b{color:#ffd84d}
-  .bigBtn{background:linear-gradient(135deg,#ffb020,#ff7b1c);color:#231300;font-size:21px;font-weight:900;letter-spacing:1.5px;
-    padding:17px 52px;border-radius:999px;box-shadow:0 12px 30px rgba(255,140,0,.5);transition:transform .12s}
-  .bigBtn:hover{transform:scale(1.06)}
-  .bigBtn:active{transform:scale(.96)}
+  .bigBtn{position:relative;overflow:hidden;background:linear-gradient(135deg,#ffd84d,#ff8a1e);color:#2a1600;
+    font-size:20px;font-weight:900;letter-spacing:1.6px;padding:17px 54px;border-radius:999px;
+    box-shadow:0 14px 34px rgba(255,140,0,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s,box-shadow .2s}
+  .bigBtn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 18px 40px rgba(255,140,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+  .bigBtn:active{transform:scale(.97)}
   /* ---------- LAYAR DOWNLOAD (gerbang sebelum main) ---------- */
   .dlOverlay{display:block;padding:0;background:#fff;color:#fff}
   .dlHero{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;
@@ -134,7 +205,7 @@
     width:100%;max-width:920px;margin:0 auto}
   .dlBrand{display:flex;align-items:center;gap:10px;min-width:0}
   .dlBrandIcon{width:42px;height:42px;border-radius:12px;display:block;border:1px solid rgba(255,255,255,.35);
-    box-shadow:0 6px 16px rgba(0,0,0,.35)}
+    box-shadow:0 6px 16px rgba(0,0,0,.35);background:rgba(255,255,255,.08);padding:3px}
   .dlBrandText{display:flex;flex-direction:column;line-height:1;min-width:0}
   .dlBrandText b{font-size:20px;letter-spacing:.2px;color:#fff;white-space:nowrap}
   .dlBrandText small{font-size:9px;letter-spacing:2.2px;color:#9fd4ff;font-weight:800;margin-top:4px;white-space:nowrap}
@@ -218,31 +289,79 @@
     .dlBrandText small{letter-spacing:1.6px}
   }
   .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
-  .lobbyBtn{background:rgba(255,255,255,.09);color:#dbeafe;border:2px solid rgba(255,255,255,.22);border-radius:999px;
-    padding:12px 26px;font-size:14px;font-weight:800;transition:all .15s}
-  .lobbyBtn:hover{background:rgba(255,255,255,.18)}
-  .howto{margin-top:20px;font-size:13px;color:#9fc7e8;line-height:1.7}
-  .howto b{color:#ffd84d}
-  .credit{margin-top:14px;font-size:12px;font-weight:700;letter-spacing:2px;color:#8fd0ff}
+  .lobbyBtn{background:rgba(255,255,255,.06);color:#dbeafe;border:1.5px solid rgba(255,255,255,.2);border-radius:999px;
+    padding:12px 28px;font-size:13.5px;font-weight:800;letter-spacing:.5px;transition:all .15s}
+  .lobbyBtn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
+  .howtoPanel{max-width:520px;margin:18px auto 0;display:flex;flex-direction:column;gap:8px;text-align:left}
+  .howtoRow{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+    border-radius:13px;padding:9px 12px}
+  .howtoRow>span{font-size:15px;line-height:1.4;flex-shrink:0}
+  .howtoRow p{font-size:11.5px;line-height:1.55;color:#a8c9e2}
+  .howtoRow b{color:#ffd84d}
+  .credit{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:2px;color:#8fd0ff}
   .credit b{color:#ffd84d;letter-spacing:3px}
-  .finalStats{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
-  .finalStat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 18px;min-width:118px}
-  .finalStat .v{font-size:24px;font-weight:900;color:#ffd84d}
-  .finalStat .l{font-size:11px;letter-spacing:1px;color:#a8d4f5;font-weight:800;margin-top:3px}
-  #rankText{font-size:clamp(24px,6vw,34px);font-weight:900;color:#fff;margin:10px 0 2px}
-  #rankSub{color:#a8d4f5;font-size:14px;margin-bottom:18px}
-  #historyList{max-height:190px;overflow-y:auto;margin:6px auto 18px;width:min(92vw,420px);text-align:left;font-size:13px}
-  #historyList div{display:flex;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:10px;padding:7px 12px;margin-bottom:5px}
+  .finalStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px;margin:18px auto 8px}
+  .finalStat{background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+    border:1px solid rgba(125,211,252,.18);border-radius:16px;padding:13px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .finalStat .v{font-size:clamp(17px,4.6vw,22px);font-weight:900;
+    background:linear-gradient(100deg,#7dd3fc,#ffd84d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .finalStat .l{font-size:9.5px;letter-spacing:1px;color:#a8d4f5;font-weight:800;margin-top:4px}
+  #rankText{font-size:clamp(24px,6.4vw,36px);font-weight:900;margin:12px 0 3px;
+    background:linear-gradient(100deg,#ffd84d,#fff 50%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(255,216,77,.2))}
+  #rankSub{color:#a8d4f5;font-size:13.5px;margin-bottom:18px}
+  #historyList{max-height:200px;overflow-y:auto;margin:6px auto 20px;width:min(94vw,440px);text-align:left;font-size:12.5px;
+    display:flex;flex-direction:column;gap:6px;padding-right:2px}
+  #historyList div{display:flex;justify-content:space-between;gap:8px;align-items:center;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:8px 12px}
   #historyList b{color:#7dd3fc}
+  #historyList span:last-child{color:#cfe9ff;white-space:nowrap}
   @media (max-width:520px){
-    #flagEmoji{font-size:42px}#flagImg{width:68px;height:47px}#countryName{font-size:20px}
-    #lockBtn{font-size:16px;padding:14px 28px;width:min(92vw,380px)}
-    #resultCard{bottom:118px}
+    #flagEmoji{font-size:42px}#flagImg{width:70px;height:48px}#countryName{font-size:20px}
+    #lockBtn{font-size:15.5px;padding:15px 28px;width:min(92vw,380px)}
+    #resultCard{bottom:120px;padding:16px}
+    .quickFacts{gap:6px}
+    .fact b{font-size:14px}
+    .fact span{font-size:8.5px;letter-spacing:.8px}
+    .logoBadge{width:92px;height:92px;border-radius:28px}
   }
-  @media (max-width:380px){ #modeGrid{grid-template-columns:1fr} }
+  @media (max-width:340px){ #modeGrid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
+
+<!-- LOGO SVG (didefinisikan sekali, dipakai ulang dengan <use>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lgoGlobe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c3f6e"/>
+      <stop offset=".55" stop-color="#072746"/>
+      <stop offset="1" stop-color="#03101f"/>
+    </linearGradient>
+    <linearGradient id="lgoRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset=".5" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+    <linearGradient id="lgoPin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe27a"/>
+      <stop offset=".5" stop-color="#ffcf3d"/>
+      <stop offset="1" stop-color="#ff8a1e"/>
+    </linearGradient>
+  </defs>
+  <symbol id="logoMark" viewBox="0 0 96 96">
+    <circle cx="48" cy="48" r="40" fill="url(#lgoGlobe)"/>
+    <ellipse cx="48" cy="48" rx="17" ry="40" fill="none" stroke="#4aa8e8" stroke-width="1.6" opacity=".45"/>
+    <ellipse cx="48" cy="48" rx="31" ry="40" fill="none" stroke="#4aa8e8" stroke-width="1.6" opacity=".26"/>
+    <path d="M8 40h80M8 56h80M48 8v80" stroke="#4aa8e8" stroke-width="1.6" opacity=".32"/>
+    <path d="M23 35c7-7 14-6 20-3 5 3 9 2 13-1 4-3 8-4 12-2v9c-4-2-8 0-11 2-4 4-9 6-15 3-7-3-13-4-19 2z" fill="#2e8fd0" opacity=".5"/>
+    <path d="M30 60c5-3 10-2 13 1 3 3 8 4 13 1v8c-5 2-10 1-13-1-3-3-8-4-13-1z" fill="#2e8fd0" opacity=".38"/>
+    <circle cx="48" cy="48" r="40" fill="none" stroke="url(#lgoRing)" stroke-width="3.5"/>
+    <path d="M48 16c-11 0-20 9-20 20 0 14 20 32 20 32s20-18 20-32c0-11-9-20-20-20z" fill="url(#lgoPin)" stroke="#fff" stroke-width="3"/>
+    <circle cx="48" cy="36" r="8" fill="#08233f"/>
+    <circle cx="45.5" cy="33.5" r="2.6" fill="#8fd0ff" opacity=".9"/>
+  </symbol>
+</svg>
 
 <div id="map"></div>
 
@@ -263,7 +382,10 @@
       <button class="stat quitStat" id="quitBtn" title="Keluar ke lobby">🏠 Lobby</button>
     </div>
     <div id="timerWrap"><div id="timerBar"></div></div>
-    <div id="timerText">⏱️ 30 detik</div>
+    <div id="timerMeta">
+      <div id="timerText">⏱️ 30 detik</div>
+      <div id="roundDots" aria-hidden="true"></div>
+    </div>
   </div>
 </div>
 
@@ -287,7 +409,7 @@
     <section class="dlHero">
       <header class="dlHeader">
         <div class="dlBrand">
-          <img class="dlBrandIcon" src="./icons/icon-192.png" alt="">
+          <svg class="dlBrandIcon" viewBox="0 0 96 96" aria-hidden="true"><use href="#logoMark"/></svg>
           <div class="dlBrandText"><b>Dimana</b><small>INI? · TINZX</small></div>
         </div>
         <div class="dlHeaderActions">
@@ -338,7 +460,7 @@
         <div class="dlGuideGrid">
           <div class="dlGuide"><b>🤖 Android</b><small>Chrome → menu ⋮ → Install app (atau tombol Download). Ikon muncul di layar utama; kalau tidak, cek daftar aplikasi.</small></div>
           <div class="dlGuide"><b>🍎 iPhone / iPad</b><small>Safari → Share ⬆️ → Add to Home Screen</small></div>
-          <div class="dlGuide"><b>💻 Windows</b><small>Chrome / Edge → ikon install di address bar</small></div>
+          <div class="dlGuide"><b>💻 Windows</b><small>Chrome / Edge → ikon install di address bar → <b>Install</b>. Di dialog install, centang <b>“Create desktop shortcut”</b> supaya ikon muncul di Desktop. Kalau terlanjur belum ada: Start Menu → klik kanan “Dimana ini?” → <b>Open file location</b> → salin shortcut ke Desktop.</small></div>
         </div>
         <div class="dlGuideNote">
           <span class="dlGuideNoteIcon" aria-hidden="true">🔔</span>
@@ -355,17 +477,27 @@
 <!-- LAYAR AWAL -->
 <div class="overlay hidden" id="startScreen">
   <div class="card">
-    <div class="globe">🌍</div>
-    <h1>DIMANA<br>INI?</h1>
-    <p class="subtitle">Lihat benderanya, tebak letaknya di peta dunia!<br><b style="color:#ffd84d"><span id="totalCountries">198</span> negara di dunia — tidak ada yang mengulang!</b><br>Makin dekat tebakanmu, makin besar skormu. 🏆</p>
-    <div class="modeTitle">— PILIH BENUA ATAU SELURUH DUNIA —</div>
+    <div class="logoBadge">
+      <svg class="logoMark" viewBox="0 0 96 96" aria-hidden="true"><use href="#logoMark"/></svg>
+    </div>
+    <p class="brandTag">GAME GEOGRAFI · TINZX</p>
+    <h1>DIMANA<br><span class="accent">INI?</span></h1>
+    <p class="subtitle">Lihat bendera negaranya, lalu taruh pin di peta dunia.<br>Makin dekat tebakanmu, makin besar skormu.</p>
+    <div class="quickFacts">
+      <div class="fact"><b><span id="totalCountries">198</span></b><span>negara</span></div>
+      <div class="fact"><b>5</b><span>ronde</span></div>
+      <div class="fact"><b>30</b><span>detik</span></div>
+      <div class="fact"><b>1000</b><span>poin</span></div>
+    </div>
+    <div class="modeTitle">PILIH WILAYAH</div>
     <div id="modeGrid"></div>
     <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
-    <p class="howto">⏱️ 5 ronde &bull; 30 detik per ronde<br>
-    🎯 Makin dekat pin ke titik target, makin besar poinnya (maks <b>1000</b> per ronde)<br>
-    ⌨️ Tanpa mouse? Tekan <b>SPASI</b> buat pin di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab!<br>
-    📱 Bisa zoom pakai 2 jari di HP</p>
+    <div class="howtoPanel">
+      <div class="howtoRow"><span aria-hidden="true">⌨️</span><p><b>Tanpa mouse?</b> Tekan <b>SPASI</b> buat pin di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab.</p></div>
+      <div class="howtoRow"><span aria-hidden="true">📱</span><p><b>Di HP:</b> tap peta buat naruh pin, cubit dengan 2 jari buat zoom.</p></div>
+      <div class="howtoRow"><span aria-hidden="true">🎯</span><p>Titik target tiap ronde acak di wilayah negara — skor dihitung dari jarak pin-mu ke titik itu.</p></div>
+    </div>
     <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
   </div>
 </div>
@@ -373,8 +505,11 @@
 <!-- LAYAR AKHIR -->
 <div class="overlay hidden" id="endScreen">
   <div class="card">
-    <div class="globe">🏆</div>
-    <h1>GAME SELESAI!</h1>
+    <div class="logoBadge gold">
+      <svg class="logoMark" viewBox="0 0 96 96" aria-hidden="true"><use href="#logoMark"/></svg>
+    </div>
+    <p class="brandTag">HASIL AKHIR</p>
+    <h1>GAME SELESAI</h1>
     <div class="finalStats">
       <div class="finalStat"><div class="v" id="finalScore">0</div><div class="l">SKOR TOTAL ⭐</div></div>
       <div class="finalStat"><div class="v" id="finalAvg">—</div><div class="l">RATA-RATA JARAK 📏</div></div>
@@ -744,7 +879,7 @@ function initMap(){
   });
 }
 function pinIcon(cls, emoji){
-  return L.divIcon({className:"", iconSize:[38,38], iconAnchor:[19,36], popupAnchor:[0,-34],
+  return L.divIcon({className:"", iconSize:[38,38], iconAnchor:[19,36], popupAnchor:[0,10],
     html:'<div class="pin '+cls+'"><span>'+emoji+'</span></div>'});
 }
 function placeGuessPin(latlng){
@@ -860,7 +995,17 @@ function startRound(){
 }
 function updateHud(){
   document.getElementById("roundTxt").textContent = (roundIndex+1)+"/"+TOTAL_ROUND;
-  document.getElementById("scoreTxt").textContent = score;
+  const scoreEl = document.getElementById("scoreTxt");
+  if(scoreEl.textContent !== String(score)){
+    scoreEl.textContent = score;
+    scoreEl.classList.remove("bump");
+    void scoreEl.offsetWidth; // paksa animasi ulang
+    scoreEl.classList.add("bump");
+  }
+  const dots = document.getElementById("roundDots");
+  if(dots) dots.innerHTML = Array.from({length:TOTAL_ROUND}, function(_, i){
+    return '<span class="dot' + (i < roundIndex ? ' done' : i === roundIndex ? ' now' : '') + '"></span>';
+  }).join("");
 }
 function startTimer(){
   clearInterval(timerId);
@@ -1082,6 +1227,7 @@ window.addEventListener("load", function(){
   var ua = navigator.userAgent;
   var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
               (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var isWindows = /Windows/i.test(ua);
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
                    window.navigator.standalone === true;
 
@@ -1117,10 +1263,17 @@ window.addEventListener("load", function(){
     if(dlBtn) dlBtn.textContent = "✅ App sudah terpasang";
     if(guideDownloadBtn) guideDownloadBtn.textContent = "✅ App sudah terpasang";
     if(topInstallBtn) topInstallBtn.textContent = "Terpasang";
-    setHint("App sudah terpasang ✅ Buka ikon <b>Dimana ini?</b> dari layar utama HP. Kalau ikonnya belum kelihatan, tunggu beberapa detik lalu buka daftar aplikasi (geser ke atas dari beranda) atau cari \"Dimana ini?\" di menu aplikasi. 📲");
+    if(isWindows){
+      setHint("App sudah terpasang ✅ Buka ikon <b>Dimana ini?</b> dari <b>Desktop</b> atau Start Menu. Belum ada di Desktop? Buka Start Menu → klik kanan <b>Dimana ini?</b> → <b>More → Open file location</b>, lalu salin shortcut-nya ke Desktop atau pin ke taskbar. 💻");
+    } else {
+      setHint("App sudah terpasang ✅ Buka ikon <b>Dimana ini?</b> dari layar utama HP. Kalau ikonnya belum kelihatan, tunggu beberapa detik lalu buka daftar aplikasi (geser ke atas dari beranda) atau cari \"Dimana ini?\" di menu aplikasi. 📲");
+    }
   }
 
   if(installed && !standalone && location.protocol !== "file:") showInstalledUI();
+  else if(isWindows && location.protocol !== "file:"){
+    setHint("Download dulu, lalu buka app-nya dari ikon di <b>Desktop</b> atau Start Menu. Saat install, centang <b>“Create desktop shortcut”</b> supaya ikonnya muncul di Desktop.");
+  }
 
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
@@ -1156,7 +1309,7 @@ window.addEventListener("load", function(){
     } else if(isIOS){
       setHint("Di iPhone/iPad: buka di <b>Safari</b> → tombol <b>Share (⬆️)</b> → <b>Add to Home Screen</b>, lalu buka app dari layar utama. 📲");
     } else {
-      setHint("Buka menu browser (<b>⋮</b>) → <b>Install app</b> / <b>Tambahkan ke layar utama</b>, lalu buka app dari layar utama / Start Menu. Kalau Android menampilkan peringatan izin notifikasi, itu normal — app ini tidak memakai notifikasi. 📲");
+      setHint("Buka menu browser (<b>⋮</b>) → <b>Install app</b> / <b>Tambahkan ke layar utama</b>, lalu buka app dari layar utama / Start Menu." + (isWindows ? " Di Windows, centang <b>“Create desktop shortcut”</b> saat install supaya ikon muncul di Desktop." : " Kalau Android menampilkan peringatan izin notifikasi, itu normal — app ini tidak memakai notifikasi.") + " 📲");
     }
   }
 

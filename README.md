@@ -22,9 +22,9 @@ Buka situs di atas. Yang muncul pertama adalah **layar download** dengan hero bi
 | --- | --- |
 | **Android** (Chrome) | Buka situs → tombol **⬇️ DOWNLOAD** → **Install** (atau menu **⋮** → **Install app / Add to Home screen**) |
 | **iPhone / iPad** (Safari) | Buka situs → tombol **Share** (⬆️) → **Add to Home Screen** |
-| **Windows** (Chrome / Edge) | Buka situs → tombol **⬇️ DOWNLOAD** (atau ikon **install** di address bar) → **Install** |
+| **Windows** (Chrome / Edge) | Buka situs → tombol **⬇️ DOWNLOAD** (atau ikon **install** di address bar) → **Install** → centang **Create desktop shortcut** |
 
-Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di dalam app (mode standalone) game langsung terbuka. Ini yang dimaksud “download dulu, baru main”. Kalau ikonnya belum muncul di layar utama, tunggu beberapa detik lalu cek daftar aplikasi (app drawer) atau cari “Dimana ini?”.
+Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di Windows, centang **“Create desktop shortcut”** saat install supaya ikonnya muncul di Desktop (bukan hanya di Start Menu / pencarian Windows). Kalau terlanjur install tanpa centang: buka Start Menu → klik kanan app → **Open file location** → salin shortcut ke Desktop, atau pin ke taskbar. Di dalam app (mode standalone) game langsung terbuka. Ini yang dimaksud “download dulu, baru main”. Kalau ikonnya belum muncul di layar utama, tunggu beberapa detik lalu cek daftar aplikasi (app drawer) atau cari “Dimana ini?”.
 
 > **Muncul peringatan “Izin sensitif terdeteksi: Notifikasi” saat install di Android?** Itu dialog bawaan Android untuk paket app yang dipasang lewat browser (WebAPK buatan Chrome memang mendeklarasikan izin notifikasi), bukan karena game memintanya. Game ini tidak pernah memakai notifikasi. Centang “Saya mengetahui risikonya…”, lalu lanjutkan install. Izin notifikasi app bisa dimatikan kapan saja di **Settings → Apps → Dimana ini? → Notifikasi**.
 
@@ -123,6 +123,7 @@ Pangkat akhir berdasarkan skor total (maksimal 5000 dari 5 ronde):
 
 ## 🔄 Update Terbaru
 
+- **Shortcut Desktop di Windows**: panduan install sekarang menjelaskan centang **“Create desktop shortcut”** saat install, plus cara menyalin shortcut dari Start Menu ke Desktop kalau terlanjur belum dibuat. Ikon app di HP tetap seperti biasa.
 - **5 ronde per game** (sebelumnya 15), **nama negara dalam bahasa Inggris** agar cocok dengan label peta dunia, dan **pin target acak** di wilayah negara (bukan selalu ibu kota) dengan poin yang turun mulus mengikuti jarak ke pin itu.
 - **Gameplay lebih halus**: pin tebakan tidak berkedip saat dipasang ulang, ada animasi pin & kartu hasil, bendera ronde berikutnya dimuat lebih dulu, dan animasi peta tidak saling tabrak.
 - **Rekor direset** karena format permainan berubah (kunci localStorage baru `dimana-ini-best-v2-`).
