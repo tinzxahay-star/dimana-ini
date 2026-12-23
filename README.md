@@ -34,7 +34,7 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di Windows, centan
 
 - **Gerbang download**: layar awal bergaya landing page (hero biru laut, tombol install, panduan Android/iPhone/Windows, dan daftar fitur); lobby hanya terbuka setelah app di-install (mode standalone) atau file dibuka langsung dari perangkat — ditambah **demo 3 ronde langsung di browser** tanpa install (skor tidak disimpan)
 - **Bonus ronde**: jawaban benar = 1000 poin dasar + bonus kecepatan (sisa detik × 10) + bonus streak; tombol **💡 Hint zoom** memotong 200 poin bila benar. Salah / waktu habis tetap 0 poin karena konsepnya **klik negara yang benar**, bukan pin
-- **3 gaya soal**: Klik Peta + Bendera, Nama Saja (tanpa bendera), dan Pilihan Ganda Bendera (bisa dijawab dengan klik tombol, tombol angka `1–4`, atau klik negara di peta)
+- **3 gaya soal**: Klik Peta + Bendera, Nama Saja (tanpa bendera), dan Pilihan Ganda Bendera (latar khusus menutup peta selama soal agar tidak bisa diklik; dijawab dengan klik tombol atau tombol angka `1–4`, peta dibuka lagi setelah jawaban tampil)
 - **📅 Tantangan Harian**: 5 negara yang sama untuk semua pemain pada tanggal yang sama, rekor harian tersimpan terpisah
 - **📚 Kemajuan belajar**: negara yang pernah ditemui dan pernah benar tercatat (localStorage) dan tampil di lobby; nama Indonesia ditampilkan mendampingi nama Inggris
 - **📤 Bagikan hasil**: tombol share di layar akhir (Web Share API, fallback salin teks)
