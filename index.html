@@ -305,14 +305,16 @@
       linear-gradient(180deg,rgba(3,13,26,.5) 0%,rgba(3,13,26,.28) 42%,rgba(3,13,26,.66) 100%),
       url("./bg-pilihan.jpg") center 38% / cover no-repeat,
       linear-gradient(180deg,#03101f 0%,#04182c 48%,#030c17 100%)}
-  #choicePanel{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,560px);pointer-events:auto;position:relative;z-index:1200}
-  /* Mode Pilihan Ganda: semua elemen sejajar dalam satu kolom selebar 560px (panel bendera,
-     petunjuk, tombol pilihan, dan kartu hasil), jadi tepinya lurus dan tidak terlihat miring/aneh. */
-  body.pilihanMode #flagPanel{max-width:min(92vw,560px)}
-  body.pilihanMode #instruction{width:min(92vw,560px);max-width:560px}
-  body.pilihanMode #resultCard{width:min(92vw,560px)}
+  #choicePanel{display:none;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;width:min(calc(100vw - 20px),560px);pointer-events:auto;position:relative;z-index:1200}
+  /* Mode Pilihan Ganda: semua elemen sejajar dalam satu kolom selebar sama persis di semua layar
+     (panel bendera, petunjuk, tombol pilihan, dan kartu hasil), jadi tepinya lurus dan terlihat rapi.
+     Lebar memakai calc(100vw - 20px) supaya di HP pun tepinya benar-benar sejajar, bukan hanya di desktop. */
+  body.pilihanMode #flagPanel{max-width:min(calc(100vw - 20px),560px)}
+  body.pilihanMode #instruction{width:min(calc(100vw - 20px),560px);max-width:560px}
+  body.pilihanMode #resultCard{width:min(calc(100vw - 20px),560px)}
   .choiceBtn{background:linear-gradient(160deg,rgba(8,44,79,.96),rgba(7,30,53,.96));color:#fff;border:1px solid rgba(125,211,252,.4);
-    border-radius:14px;padding:13px 10px;font-size:14px;font-weight:900;letter-spacing:.3px;pointer-events:auto;position:relative;z-index:1201;touch-action:manipulation;min-height:48px}
+    border-radius:14px;padding:13px 10px;font-size:14px;font-weight:900;letter-spacing:.3px;pointer-events:auto;position:relative;z-index:1201;touch-action:manipulation;min-height:48px;height:100%;
+    display:flex;align-items:center;justify-content:center;text-align:center}
   .choiceBtn:hover{border-color:#ffd84d;background:rgba(255,216,77,.18)}
   .choiceBtn:disabled{opacity:.65}
   .choiceBtn.pickedCorrect{background:linear-gradient(135deg,#34e07a,#0ea968);border-color:#bbf7d0;color:#fff;opacity:1}
