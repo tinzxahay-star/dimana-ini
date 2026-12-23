@@ -106,6 +106,12 @@
   .leaflet-popup-content{font-size:13.5px;text-align:center;line-height:1.55}
   .leaflet-popup-content b{color:#ffd84d}
   .leaflet-control-zoom a{background:#08233f!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
+  /* Label bantu saat jawaban dibuka */
+  .answerTip{background:#15803d;color:#fff;border:none;border-radius:10px;font-weight:900;font-size:12px;
+    letter-spacing:.4px;padding:5px 10px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  .answerTip::before{display:none}
+  .distTip{background:#ffd84d;color:#3a2600;border:none;border-radius:8px;font-weight:900;font-size:11px;
+    padding:3px 8px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 
   /* ---------- LAYAR AWAL & AKHIR ---------- */
   .overlay{position:absolute;inset:0;z-index:2000;display:flex;justify-content:center;padding:18px;
@@ -770,6 +776,7 @@ const TOTAL_ROUND = 5, ROUND_TIME = 30;
 /* ================= STATE ================= */
 let map = null, countryLayer = null;
 let layersByCode = {}, dotByCode = {};
+let revealLayers = []; // penanda bantu saat jawaban dibuka (label + garis jarak)
 let mode = "dunia";
 let questions = [], roundIndex = 0, score = 0;
 let current = null, guessCode = null, phase = "idle"; // idle | playing | revealed
@@ -888,8 +895,9 @@ function dotStyle(code){
     if(code === guessCode) return {radius:9, color:"#fff", weight:2, fillColor:"#ef4444", fillOpacity:1};
   }
   if(guessCode === code) return {radius:9, color:"#fff", weight:2, fillColor:"#3b82f6", fillOpacity:1};
-  const active = phase === "playing" && isPoolCode(code);
-  return {radius:7, color:"#fff", weight:1.5, fillColor:active ? "#2ee66b" : "#94a3b8", fillOpacity:active ? .55 : .2};
+  // Titik negara kecil saat bermain dibuat tak terlihat (tetap bisa diklik),
+  // supaya peta tidak penuh titik hijau. Saat hover baru muncul samar.
+  return {radius:8, stroke:false, fillColor:"#ffffff", fillOpacity:0};
 }
 function setupCountryLayer(){
   if(typeof COUNTRY_SHAPES !== "undefined"){
@@ -922,7 +930,7 @@ function setupCountryLayer(){
     });
     dot.on("mouseover", function(){
       if(phase === "playing" && isPoolCode(c.code) && guessCode !== c.code){
-        dot.setStyle({radius:9, fillOpacity:.9});
+        dot.setStyle({radius:9, fillOpacity:.35});
       }
     });
     dot.on("mouseout", function(){ dot.setStyle(dotStyle(c.code)); });
@@ -992,6 +1000,52 @@ function focusCountry(code){
     if(c){ map.stop(); map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 4), {duration:0.8}); }
   }
 }
+// Fokus ke beberapa negara sekaligus (dipakai saat tebakan salah, biar terlihat keduanya).
+function focusCodes(codes){
+  if(!map) return;
+  const b = L.latLngBounds([]);
+  codes.forEach(function(code){
+    const layers = layersByCode[code];
+    if(layers && layers.length) layers.forEach(function(l){ b.extend(l.getBounds()); });
+    else { const c = COUNTRY_BY_CODE[code]; if(c) b.extend([c.lat, c.lng]); }
+  });
+  if(!b.isValid()) return;
+  map.stop();
+  map.flyToBounds(b.pad(0.3), {duration:0.8, maxZoom:5});
+}
+function centerOf(code){
+  const c = COUNTRY_BY_CODE[code];
+  return c ? [c.lat, c.lng] : null;
+}
+function clearRevealLayers(){
+  revealLayers.forEach(function(l){ if(map && map.hasLayer(l)) map.removeLayer(l); });
+  revealLayers = [];
+}
+// Saat salah: tandai lokasi jawaban yang benar + tarik garis jarak dari tebakan.
+// Return jarak dalam km (atau null).
+function showAnswerHelper(correct, hasGuess){
+  clearRevealLayers();
+  if(correct || !map) return null;
+  const target = centerOf(current.code);
+  if(!target) return null;
+  revealLayers.push(
+    L.tooltip({permanent:true, direction:"auto", className:"answerTip", offset:[0,-4]})
+      .setLatLng(target).setContent("✅ " + current.name.toUpperCase()).addTo(map)
+  );
+  if(!hasGuess || guessCode === current.code) return null;
+  const from = centerOf(guessCode);
+  if(!from) return null;
+  let a = from.slice(), b = target.slice();
+  // Lewati garis lewat sisi pendek kalau melewati garis bujur 180°.
+  if(Math.abs(a[1] - b[1]) > 180){ if(a[1] < b[1]) a[1] += 360; else b[1] += 360; }
+  revealLayers.push(L.polyline([a, b], {color:"#ffd84d", weight:2.5, opacity:.9, dashArray:"6 8"}).addTo(map));
+  const km = Math.round(haversineKm(from, target));
+  revealLayers.push(
+    L.tooltip({permanent:true, direction:"center", className:"distTip"})
+      .setLatLng([(a[0]+b[0])/2, (a[1]+b[1])/2]).setContent("± " + km.toLocaleString("id-ID") + " km").addTo(map)
+  );
+  return km;
+}
 /* ================= UTIL ================= */
 function haversineKm(a,b){
   const R=6371, dLat=(b[0]-a[0])*Math.PI/180, dLng=(b[1]-a[1])*Math.PI/180;
@@ -1049,6 +1103,7 @@ function fitModeBounds(animate){
 }
 function clearGuessLayers(){
   guessCode = null;
+  clearRevealLayers();
   refreshCountryStyles();
 }
 function startRound(){
@@ -1153,7 +1208,10 @@ function reveal(hasGuess){
   score += pts;
 
   refreshCountryStyles();
-  focusCountry(current.code);
+  // Salah: tampilkan tebakan dan jawaban sekaligus biar bisa dibandingkan.
+  const wrongPick = hasGuess && guessCode !== current.code;
+  if(wrongPick) focusCodes([guessCode, current.code]); else focusCountry(current.code);
+  const gapKm = showAnswerHelper(correct, hasGuess);
 
   document.getElementById("distTxt").textContent = correct ? "✅ Benar" : hasGuess ? "❌ Salah" : "⏰ Habis";
   document.getElementById("distTxt").title = "";
@@ -1164,13 +1222,14 @@ function reveal(hasGuess){
   document.getElementById("resultBody").innerHTML = correct
     ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> — kamu klik negara yang benar! ✅"
     : hasGuess
-      ? flagTag(current.code)+"Jawabannya <b>"+current.name.toUpperCase()+"</b>.<br>Kamu memilih <b>"+picked.name+"</b>."
+      ? flagTag(current.code)+"Jawabannya <b>"+current.name.toUpperCase()+"</b>.<br>Kamu memilih <b>"+picked.name+"</b>"+
+        (gapKm ? " (± "+gapKm.toLocaleString("id-ID")+" km dari jawaban)." : ".")
       : flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b>.<br>Waktu habis — klik lebih cepat ya!";
   document.getElementById("resultPts").textContent = "+"+pts+" poin ⭐";
   document.getElementById("resultCard").style.display = "block";
   document.getElementById("instruction").innerHTML = correct
     ? "Mantap! Tekan <b>SPASI</b> buat lanjut. 🎉"
-    : "Lihat negara hijau itu — itu jawabannya! Tekan <b>SPASI</b> buat lanjut. 🗺️";
+    : "Lihat negara hijau + garis putus-putusnya — itu jawabannya! Tekan <b>SPASI</b> buat lanjut. 🗺️";
   document.getElementById("lockBtn").style.display = "none";
   const nb = document.getElementById("nextBtn");
   nb.style.display = "block";
