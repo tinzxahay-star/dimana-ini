@@ -326,6 +326,17 @@
   .choiceBtn.pickedCorrect{background:linear-gradient(135deg,#34e07a,#0ea968);border-color:#bbf7d0;color:#fff;opacity:1}
   .choiceBtn.pickedWrong{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#fecaca;color:#fff;opacity:1}
   #hintBtn{pointer-events:auto}
+  #boardList{max-height:320px;overflow-y:auto;margin:6px auto 18px;width:min(94vw,440px);text-align:left;font-size:13px;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+  #boardList .bRow{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:9px 12px}
+  #boardList .bName{color:#7dd3fc;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #boardList .bMeta{color:#ffd84d;font-weight:800;white-space:nowrap}
+  #lbRow{gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:4px auto 14px;max-width:520px}
+  #lbName{background:rgba(255,255,255,.08);border:1px solid rgba(125,211,252,.4);border-radius:999px;color:#fff;font-weight:800;font-size:14px;padding:11px 16px;width:min(70vw,240px);text-align:center;font-family:inherit}
+  #lbName:focus{outline:2px solid #ffd84d}
+  #confetti{position:fixed;inset:0;z-index:1300;pointer-events:none;overflow:hidden}
+  .confettiPiece{position:absolute;width:8px;height:14px;border-radius:2px;opacity:.95;animation:confFall 1s ease-in forwards}
+  @keyframes confFall{to{transform:translateY(180px) rotate(560deg);opacity:0}}
+  #endlessBtn,#boardBtn{margin-top:8px}
   .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
   .lobbyBtn{background:rgba(255,255,255,.06);color:#dbeafe;border:1.5px solid rgba(255,255,255,.2);border-radius:999px;
     padding:12px 28px;font-size:13.5px;font-weight:800;letter-spacing:.5px;transition:all .15s}
@@ -419,6 +430,7 @@
       <div class="stat">⭐ Skor <span id="scoreTxt">0</span></div>
       <div class="stat">🎯 Tebakan <span id="distTxt">—</span></div>
       <div class="stat">🔥 Streak <span id="streakTxt">0</span></div>
+      <button class="stat" id="soundBtn" type="button" title="Suara & getar on/off">🔊</button>
       <button class="stat quitStat" id="quitBtn" title="Keluar ke lobby">🏠 Lobby</button>
     </div>
     <div id="timerWrap"><div id="timerBar"></div></div>
@@ -428,6 +440,8 @@
     </div>
   </div>
 </div>
+
+<div id="confetti" aria-hidden="true"></div>
 
 <!-- Hasil ronde -->
 <div id="resultCard">
@@ -545,6 +559,8 @@
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
     <button class="lobbyBtn" id="dailyBtn" type="button">📅 Tantangan Harian</button>
     <span id="dailyInfo"></span>
+    <button class="lobbyBtn" id="endlessBtn" type="button">♾️ Endless — 1× salah langsung selesai</button>
+    <button class="lobbyBtn" id="boardBtn" type="button">🏆 Papan Skor Online</button>
     <button class="updateChip" id="updateChip" type="button" hidden>🔄 Versi baru tersedia · MUAT ULANG</button>
     <div class="howtoPanel">
       <div class="howtoRow"><span aria-hidden="true">⌨️</span><p><b>Tanpa mouse?</b> Tekan <b>SPASI</b> buat memilih negara di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab.</p></div>
@@ -570,12 +586,33 @@
     </div>
     <div id="rankText">Master Peta 🗺️</div>
     <div id="rankSub">Luar biasa!</div>
+    <div id="lbRow" style="display:none">
+      <input id="lbName" maxlength="18" placeholder="Nama kamu" autocomplete="off">
+      <button class="lobbyBtn" id="lbSubmit" type="button">🏆 Simpan ke papan skor</button>
+    </div>
     <div id="historyList"></div>
     <div class="endBtns">
       <button class="bigBtn" id="againBtn">🔄 MAIN LAGI</button>
       <button class="lobbyBtn" id="shareBtn" type="button">📤 Bagikan hasil</button>
       <button class="lobbyBtn" id="lobbyBtn">🏠 KEMBALI KE LOBBY</button>
     </div>
+  </div>
+</div>
+
+<!-- PAPAN SKOR ONLINE (mode Endless) -->
+<div class="overlay hidden" id="boardScreen">
+  <div class="card">
+    <div class="logoBadge"><svg class="logoMark" viewBox="0 0 96 96" aria-hidden="true"><use href="#logoMark"/></svg></div>
+    <p class="brandTag">PAPAN SKOR ONLINE</p>
+    <h1>🏆 SKOR<br><span class="accent">TERBAIK</span></h1>
+    <p class="subtitle">Mode Endless: makin banyak negara yang benar, makin tinggi peringkatmu.<br>1× salah langsung selesai.</p>
+    <div id="boardList"><div class="bRow"><span>Memuat papan skor…</span></div></div>
+    <div class="endBtns">
+      <button class="bigBtn" id="boardTopBtn" type="button">♾️ MAIN ENDLESS</button>
+      <button class="lobbyBtn" id="boardRefresh" type="button">🔄 Muat ulang papan</button>
+      <button class="lobbyBtn" id="boardClose" type="button">🏠 Tutup</button>
+    </div>
+    <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
   </div>
 </div>
 
@@ -840,6 +877,10 @@ let isDaily = false; // true saat Tantangan Harian (soal tersimpan per tanggal)
 let streak = 0, hintUsed = false, choiceLocked = false;
 let quizStyle = "peta"; // peta | nama | pilihan
 try { const s = localStorage.getItem("dimana-ini-style"); if(s === "nama" || s === "pilihan") quizStyle = s; } catch(e){}
+let endlessMode = false; // mode Endless: 1x salah/waktu habis langsung selesai, hasilnya masuk papan skor online
+let soundOn = true; // suara + getar + confetti (bisa dimatikan dari tombol 🔊 di HUD)
+try { soundOn = localStorage.getItem("dimana-ini-sound") !== "0"; } catch(e){}
+let audioCtx = null, lastTickSec = -1;
 
 /* ================= STATE ================= */
 let map = null, countryLayer = null;
@@ -1155,6 +1196,54 @@ function haversineKm(a,b){
   return 2*R*Math.asin(Math.sqrt(s));
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+/* ===== Efek suara/getar/confetti (WebAudio, tanpa file eksternal) ===== */
+function ensureAudio(){
+  if(!soundOn) return null;
+  try {
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch(e){ return null; }
+}
+function tone(freq, delay, dur, type, vol){
+  const ctx = ensureAudio(); if(!ctx) return;
+  try {
+    const t = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  } catch(e){}
+}
+function fxReveal(wasCorrect){
+  if(!soundOn) return;
+  if(wasCorrect){ tone(659, 0, .12, "sine", .14); tone(880, .09, .18, "sine", .14); }
+  else { tone(180, 0, .22, "sawtooth", .09); tone(120, .05, .25, "sawtooth", .08); }
+  try { if(navigator.vibrate) navigator.vibrate(wasCorrect ? [25, 40, 25] : 140); } catch(e){}
+}
+function fxEnd(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, i * .09, .16, "triangle", .12); }); }
+function spawnConfetti(n){
+  if(!soundOn) return;
+  const box = document.getElementById("confetti"); if(!box) return;
+  const colors = ["#ffd84d", "#ff8a1e", "#38bdf8", "#34e07a", "#f472b6", "#fff"];
+  for(let i = 0; i < n; i++){
+    const p = document.createElement("span");
+    p.className = "confettiPiece";
+    p.style.left = (innerWidth / 2 + (Math.random() - .5) * Math.min(420, innerWidth * .8)) + "px";
+    p.style.top = (innerHeight * .32 + (Math.random() - .5) * 40) + "px";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = (Math.random() * .18) + "s";
+    p.style.transform = "rotate(" + Math.floor(Math.random() * 360) + "deg)";
+    box.appendChild(p);
+  }
+  setTimeout(function(){ box.innerHTML = ""; }, 1600);
+}
+function updateSoundBtn(){
+  const b = document.getElementById("soundBtn");
+  if(b) b.textContent = soundOn ? "🔊" : "🔇";
+}
 // Acak deterministik dari string (untuk Tantangan Harian: soal sama sepanjang hari ini).
 function seededShuffle(a, seedStr){
   let h = 2166136261;
@@ -1167,6 +1256,7 @@ function seededShuffle(a, seedStr){
 function buildQuestions(){
   const pool = isDaily ? COUNTRIES.slice() : poolCountries();
   if(!pool.length) return [];
+  if(endlessMode) return shuffle(pool).slice(0, 20); // Endless: soal ditambah per batch, berhenti di 1x salah
   if(isDaily) return seededShuffle(pool, "dimana-daily-"+dailyKey()).slice(0, TOTAL_ROUND);
   const qs = [];
   // Ambil tanpa pengulangan selama stok negara mencukupi (semua mode >= 5 negara).
@@ -1179,11 +1269,57 @@ function buildQuestions(){
   }
   return qs;
 }
+// Tambah batch soal Endless tanpa mengulang negara yang sudah keluar (sampai pool habis).
+function extendQuestions(){
+  const pool = poolCountries();
+  const have = {}; questions.forEach(function(q){ have[q.code] = true; });
+  let fresh = pool.filter(function(c){ return !have[c.code]; });
+  if(fresh.length < 5) fresh = pool.filter(function(c){ return questions.length && c.code !== questions[questions.length - 1].code; });
+  questions = questions.concat(shuffle(fresh).slice(0, 20));
+}
 function flagTag(code){ return '<img class="inlineFlag" src="https://flagcdn.com/w160/'+code+'.png" alt="">'; }
+/* ===== Papan skor online (mode Endless) lewat /api/leaderboard di Vercel ===== */
+const LB_URL = "./api/leaderboard";
+function escHtml(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function renderBoard(entries){
+  const list = document.getElementById("boardList"); if(!list) return;
+  if(!entries || !entries.length){ list.innerHTML = '<div class="bRow"><span>Belum ada skor. Jadilah yang pertama! ♾️</span></div>'; return; }
+  const medals = ["🥇", "🥈", "🥉"];
+  list.innerHTML = entries.map(function(e, i){
+    return '<div class="bRow"><span class="bName">' + (medals[i] || ((i + 1) + ".")) + " " + escHtml(e.name) + '</span>' +
+      '<span class="bMeta">✅ ' + Number(e.correct || 0) + " negara · ⭐ " + Number(e.score || 0).toLocaleString("id-ID") + "</span></div>";
+  }).join("");
+}
+async function loadBoard(){
+  const list = document.getElementById("boardList"); if(!list) return;
+  list.innerHTML = '<div class="bRow"><span>Memuat papan skor…</span></div>';
+  try {
+    const r = await fetch(LB_URL, {cache: "no-store"});
+    const d = await r.json().catch(function(){ return {}; });
+    if(d.configured === false){ list.innerHTML = '<div class="bRow"><span>🏆 Papan skor belum diaktifkan. Coba lagi nanti ya!</span></div>'; return; }
+    if(!r.ok) throw new Error("lb " + r.status);
+    renderBoard(d.entries || []);
+  } catch(e){ list.innerHTML = '<div class="bRow"><span>📴 Papan skor tidak bisa dimuat (offline?). Coba muat ulang.</span></div>'; }
+}
+async function lbSubmitEntry(entry){
+  const r = await fetch(LB_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(entry)});
+  const d = await r.json().catch(function(){ return {}; });
+  if(!r.ok) { const err = new Error("lb " + r.status); err.code = d.error || ""; throw err; }
+  return d;
+}
+function openBoard(){
+  const b = document.getElementById("boardScreen"); if(b) b.classList.remove("hidden");
+  loadBoard();
+}
+function closeBoard(){
+  const b = document.getElementById("boardScreen"); if(b) b.classList.add("hidden");
+}
 
 /* ================= GAME FLOW ================= */
 function startGame(opts){
   isDaily = !!(opts && opts.daily === true);
+  endlessMode = !!(opts && opts.endless === true && !isDaily);
+  if(endlessMode){ demoMode = false; }
   if(isDaily){ demoMode = false; TOTAL_ROUND = BASE_ROUND; }
   else if(!demoMode){ TOTAL_ROUND = BASE_ROUND; }
   questions = buildQuestions();
@@ -1201,7 +1337,7 @@ function backToLobby(){
   document.body.classList.remove("pilihanMode");
   phase = "idle";
   const wasDemo = demoMode;
-  demoMode = false; isDaily = false; TOTAL_ROUND = BASE_ROUND; streak = 0;
+  demoMode = false; isDaily = false; endlessMode = false; TOTAL_ROUND = BASE_ROUND; streak = 0;
   clearGuessLayers();
   document.getElementById("hud").style.display = "none";
   document.getElementById("bottomPanel").style.display = "none";
@@ -1326,7 +1462,7 @@ function startRound(){
   startTimer();
 }
 function updateHud(){
-  document.getElementById("roundTxt").textContent = (roundIndex+1)+"/"+TOTAL_ROUND;
+  document.getElementById("roundTxt").textContent = endlessMode ? "♾️ " + (roundIndex + 1) : (roundIndex+1)+"/"+TOTAL_ROUND;
   const scoreEl = document.getElementById("scoreTxt");
   if(scoreEl.textContent !== String(score)){
     scoreEl.textContent = score;
@@ -1336,12 +1472,16 @@ function updateHud(){
   }
   const stEl = document.getElementById("streakTxt"); if(stEl) stEl.textContent = streak;
   const dots = document.getElementById("roundDots");
-  if(dots) dots.innerHTML = Array.from({length:TOTAL_ROUND}, function(_, i){
-    return '<span class="dot' + (i < roundIndex ? ' done' : i === roundIndex ? ' now' : '') + '"></span>';
-  }).join("");
+  if(dots){
+    if(endlessMode){ dots.textContent = "✅ " + results.filter(function(r){ return r.correct; }).length + " benar"; dots.style.color = "#ffd84d"; dots.style.fontWeight = "900"; dots.style.fontSize = "12px"; }
+    else { dots.style.color = ""; dots.style.fontSize = ""; dots.innerHTML = Array.from({length:TOTAL_ROUND}, function(_, i){
+      return '<span class="dot' + (i < roundIndex ? ' done' : i === roundIndex ? ' now' : '') + '"></span>';
+    }).join(""); }
+  }
 }
 function startTimer(){
   clearInterval(timerId);
+  lastTickSec = -1;
   timeLeft = ROUND_TIME;
   deadline = Date.now() + ROUND_TIME * 1000;
   drawTimer();
@@ -1379,6 +1519,8 @@ function drawTimer(){
   bar.classList.toggle("low", timeLeft<=10);
   txt.classList.toggle("low", timeLeft<=10);
   txt.textContent = "⏱️ "+Math.ceil(timeLeft)+" detik";
+  const sec = Math.ceil(timeLeft);
+  if(sec !== lastTickSec){ lastTickSec = sec; if(sec <= 3 && sec > 0 && phase === "playing") tone(950, 0, .06, "square", .05); }
 }
 function onTimeout(){
   if(phase!=="playing") return;
@@ -1406,6 +1548,8 @@ function reveal(hasGuess){
   else { streak = 0; }
   score += pts;
   recordStat(current.code, correct);
+  fxReveal(correct);
+  if(correct) spawnConfetti(22);
   const hb = document.getElementById("hintBtn"); if(hb) hb.style.display = "none";
   const cp = document.getElementById("choicePanel"); if(cp){ cp.style.display = "none"; }
   const bd = document.getElementById("choiceBackdrop"); if(bd) bd.style.display = "none"; // buka peta: lihat jawaban yang benar
@@ -1437,10 +1581,18 @@ function reveal(hasGuess){
   document.getElementById("lockBtn").style.display = "none";
   const nb = document.getElementById("nextBtn");
   nb.style.display = "block";
-  nb.textContent = (roundIndex+1 >= TOTAL_ROUND) ? "LIHAT HASIL AKHIR 🏆" : "RONDE BERIKUTNYA ➜";
+  nb.textContent = ((endlessMode && !correct) || (!endlessMode && roundIndex+1 >= TOTAL_ROUND)) ? "LIHAT HASIL AKHIR 🏆" : "RONDE BERIKUTNYA ➜";
 }
 function nextRound(){
   clearInterval(timerId); timerId = null;
+  if(endlessMode){
+    const last = results[results.length - 1];
+    if(!last || !last.correct){ showEnd(); return; } // 1x salah/habis langsung selesai dihitung
+    roundIndex++;
+    if(roundIndex + 1 >= questions.length) extendQuestions();
+    startRound();
+    return;
+  }
   roundIndex++;
   if(roundIndex >= TOTAL_ROUND) showEnd(); else startRound();
 }
@@ -1458,14 +1610,31 @@ function showEnd(){
 
   let newRecord = false;
   if(demoMode){ /* skor demo tidak disimpan */ }
+  else if(endlessMode){ let prevC = 0; try { prevC = parseInt(localStorage.getItem("dimana-ini-endless-best") || "0", 10) || 0; } catch(e){} newRecord = correctCount > prevC; if(newRecord){ try { localStorage.setItem("dimana-ini-endless-best", String(correctCount)); } catch(e){} } }
   else if(isDaily){ newRecord = score > getDailyBest(); if(newRecord) setDailyBest(score); }
   else { const prevBest = getBest(mode); newRecord = score > prevBest; if(newRecord) setBest(mode, score); }
 
   document.getElementById("finalScore").textContent = score.toLocaleString("id-ID");
   document.getElementById("finalAvg").textContent = correctCount + " / " + TOTAL_ROUND;
   document.getElementById("finalNear").textContent = acc + "%";
+  if(endlessMode){
+    document.getElementById("finalAvg").textContent = correctCount + " negara";
+    document.getElementById("finalNear").textContent = "♾️ Endless";
+  }
   document.getElementById("rankText").textContent = rank;
-  document.getElementById("rankSub").textContent = (demoMode ? "▶ Mode demo — skor tidak disimpan. Download app untuk rekor resmi! " : isDaily ? "📅 Tantangan Harian "+dailyKey()+" · " : "") + (newRecord ? "🏆 REKOR BARU! " : "") + sub;
+  document.getElementById("rankSub").textContent = (demoMode ? "▶ Mode demo — skor tidak disimpan. Download app untuk rekor resmi! " : endlessMode ? "♾️ Endless selesai — " + correctCount + " negara benar! " : isDaily ? "📅 Tantangan Harian "+dailyKey()+" · " : "") + (newRecord ? "🏆 REKOR BARU! " : "") + sub;
+  const lbRow = document.getElementById("lbRow");
+  if(lbRow){
+    lbRow.style.display = endlessMode ? "flex" : "none";
+    if(endlessMode){
+      const inp = document.getElementById("lbName");
+      try { if(inp && !inp.value) inp.value = localStorage.getItem("dimana-ini-lb-name") || ""; } catch(e){}
+      const sb = document.getElementById("lbSubmit");
+      if(sb){ sb.disabled = false; sb.textContent = "🏆 Simpan ke papan skor"; }
+      if(correctCount > 0) fxEnd();
+      if(correctCount >= 5) spawnConfetti(40);
+    }
+  }
   document.getElementById("historyList").innerHTML = results.map((r,i)=>
     "<div><span>"+(i+1)+". "+flagTag(r.code)+" <b>"+r.name+"</b></span><span>"+(r.correct?"✅ Benar":"❌ Salah")+" &bull; +"+r.pts+"⭐</span></div>"
   ).join("");
@@ -1540,13 +1709,47 @@ window.addEventListener("keydown", handleSpaceKey);
 
 /* ================= EVENT ================= */
 document.getElementById("startBtn").addEventListener("click", function(){ startGame(); });
-document.getElementById("againBtn").addEventListener("click", function(){ startGame({daily:isDaily}); });
+document.getElementById("againBtn").addEventListener("click", function(){ startGame({daily:isDaily, endless:endlessMode}); });
+document.getElementById("endlessBtn").addEventListener("click", function(){ startGame({endless:true}); this.blur(); });
+document.getElementById("boardBtn").addEventListener("click", function(){ openBoard(); this.blur(); });
+document.getElementById("boardClose").addEventListener("click", function(){ closeBoard(); });
+document.getElementById("boardRefresh").addEventListener("click", function(){ loadBoard(); });
+document.getElementById("boardTopBtn").addEventListener("click", function(){ closeBoard(); startGame({endless:true}); });
+document.getElementById("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  try { localStorage.setItem("dimana-ini-sound", soundOn ? "1" : "0"); } catch(e){}
+  updateSoundBtn(); this.blur();
+  if(soundOn) tone(880, 0, .1, "sine", .12);
+});
+document.getElementById("lbSubmit").addEventListener("click", function(){
+  const btn = this;
+  const inp = document.getElementById("lbName");
+  const name = ((inp && inp.value || "").trim().slice(0, 18)) || "Pemain";
+  const correctCount = results.filter(function(r){ return r.correct; }).length;
+  btn.disabled = true; btn.textContent = "Mengirim…";
+  try { localStorage.setItem("dimana-ini-lb-name", name); } catch(e){}
+  lbSubmitEntry({name: name, correct: correctCount, score: score}).then(function(){
+    btn.textContent = "✅ Tersimpan di papan skor!";
+    setTimeout(openBoard, 700);
+  }).catch(function(err){
+    btn.disabled = false;
+    btn.textContent = (err && err.code === "not_configured") ? "⚠️ Papan skor belum aktif" : "⚠️ Gagal menyimpan, coba lagi";
+  });
+});
+window.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    const b = document.getElementById("boardScreen");
+    if(b && !b.classList.contains("hidden")) closeBoard();
+  }
+});
 document.getElementById("hintBtn").addEventListener("click", useHint);
 document.getElementById("dailyBtn").addEventListener("click", function(){ startGame({daily:true}); });
 document.getElementById("shareBtn").addEventListener("click", function(){
   const btn = this;
   const correctCount = results.filter(function(r){return r.correct;}).length;
-  const txt = "🌍 Dimana ini? — Skorku "+score.toLocaleString("id-ID")+" poin ("+correctCount+"/"+TOTAL_ROUND+" benar)"+(isDaily?" · 📅 Tantangan Harian "+dailyKey():"")+". Berani lawan?";
+  const txt = endlessMode
+    ? "♾️ Endless Dimana ini? — "+correctCount+" negara benar, "+score.toLocaleString("id-ID")+" poin! 1× salah langsung selesai. Berani lawan?"
+    : "🌍 Dimana ini? — Skorku "+score.toLocaleString("id-ID")+" poin ("+correctCount+"/"+TOTAL_ROUND+" benar)"+(isDaily?" · 📅 Tantangan Harian "+dailyKey():"")+". Berani lawan?";
   const done = function(m){ btn.textContent = m; setTimeout(function(){ btn.textContent = "📤 Bagikan hasil"; }, 2500); };
   if(navigator.share){ navigator.share({title:"Dimana ini?", text:txt}).then(function(){ done("✅ Sudah dibagikan"); }).catch(function(){}); }
   else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ done("✅ Teks disalin!"); }).catch(function(){ done("📋 Gagal menyalin"); }); }
@@ -1567,6 +1770,7 @@ window.addEventListener("keydown", function(e){
 });
 
 window.addEventListener("load", function(){
+  updateSoundBtn();
   document.getElementById("totalCountries").textContent = COUNTRIES.length;
   document.getElementById("totalCountriesDl").textContent = COUNTRIES.length;
   initMap();
