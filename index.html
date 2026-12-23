@@ -188,6 +188,12 @@
     box-shadow:0 14px 34px rgba(255,140,0,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s,box-shadow .2s}
   .bigBtn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 18px 40px rgba(255,140,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}
   .bigBtn:active{transform:scale(.97)}
+  /* Notifikasi update ringan (hanya muncul kalau ada versi baru) */
+  .updateChip{margin-top:12px;padding:10px 18px;border-radius:999px;font-size:12.5px;font-weight:900;letter-spacing:.6px;
+    color:#d9fbe5;background:rgba(46,230,107,.14);border:1px solid rgba(46,230,107,.5);
+    box-shadow:0 8px 20px rgba(0,0,0,.3);transition:transform .12s,background .2s}
+  .updateChip:hover{transform:translateY(-1px);background:rgba(46,230,107,.26)}
+  .updateChip:active{transform:scale(.97)}
   /* ---------- LAYAR DOWNLOAD (gerbang sebelum main) ---------- */
   .dlOverlay{display:block;padding:0;background:#fff;color:#fff}
   .dlHero{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;
@@ -489,6 +495,7 @@
     <div id="modeGrid"></div>
     <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
+    <button class="updateChip" id="updateChip" type="button" hidden>🔄 Versi baru tersedia · MUAT ULANG</button>
     <div class="howtoPanel">
       <div class="howtoRow"><span aria-hidden="true">⌨️</span><p><b>Tanpa mouse?</b> Tekan <b>SPASI</b> buat memilih negara di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab.</p></div>
       <div class="howtoRow"><span aria-hidden="true">📱</span><p><b>Di HP:</b> sentuh wilayah negara di peta, cubit dengan 2 jari buat zoom.</p></div>
@@ -1342,10 +1349,36 @@ window.addEventListener("load", function(){
 
 /* ================= PWA: DOWNLOAD (INSTALL) & OFFLINE ================= */
 (function(){
-  // Service worker (offline) — hanya di http/https, bukan file://
+  // Service worker (offline) + notifikasi update — hanya di http/https, bukan file://
+  var updateChip = document.getElementById("updateChip");
+  if(updateChip){
+    updateChip.addEventListener("click", function(){ location.reload(); });
+  }
   if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+    var hadController = !!navigator.serviceWorker.controller;
+    var showUpdateChip = function(){ if(updateChip) updateChip.hidden = false; };
     window.addEventListener("load", function(){
-      navigator.serviceWorker.register("./sw.js").catch(function(){});
+      navigator.serviceWorker.register("./sw.js").then(function(reg){
+        var watch = function(worker){
+          if(!worker) return;
+          worker.addEventListener("statechange", function(){
+            // "installed/activated" + halaman ini sudah dikontrol versi lama = ada update.
+            // hadController mencegah notifikasi muncul saat instalasi pertama.
+            if(hadController && (worker.state === "installed" || worker.state === "activated")) showUpdateChip();
+          });
+        };
+        if(hadController && reg.waiting) showUpdateChip();
+        watch(reg.installing);
+        reg.addEventListener("updatefound", function(){ watch(reg.installing); });
+        // Cek update saat app dibuka lagi. Murah: browser hanya mengambil sw.js (± 4 KB),
+        // aset baru diunduh hanya kalau memang ada versi baru, dan cache lama dihapus otomatis.
+        document.addEventListener("visibilitychange", function(){
+          if(!document.hidden) reg.update().catch(function(){});
+        });
+      }).catch(function(){});
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(hadController) showUpdateChip();
     });
   }
 
