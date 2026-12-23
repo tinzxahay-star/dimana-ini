@@ -36,7 +36,8 @@
     background:linear-gradient(90deg,transparent,rgba(125,211,252,.75),transparent)}
   #flagRow{display:flex;align-items:center;justify-content:center;gap:14px}
   #flagEmoji{font-size:52px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-  #flagImg{width:92px;height:62px;object-fit:contain;padding:3px;border-radius:12px;border:1px solid rgba(255,255,255,.75);
+  /* Tinggi tetap, lebar mengikuti rasio asli bendera -> tidak ada ruang putih kosong di sisi bendera. */
+  #flagImg{height:62px;width:auto;max-width:170px;object-fit:contain;padding:3px;border-radius:12px;border:1px solid rgba(255,255,255,.75);
     box-shadow:0 8px 22px rgba(0,0,0,.45);flex-shrink:0;background:#fff}
   .inlineFlag{height:17px;width:auto;border-radius:3px;vertical-align:-3px;margin-right:5px;border:1px solid rgba(255,255,255,.6)}
   #countryName{font-size:26px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#fff;line-height:1.05;
@@ -317,7 +318,7 @@
   #historyList b{color:#7dd3fc}
   #historyList span:last-child{color:#cfe9ff;white-space:nowrap}
   @media (max-width:520px){
-    #flagEmoji{font-size:42px}#flagImg{width:70px;height:48px}#countryName{font-size:20px}
+    #flagEmoji{font-size:42px}#flagImg{height:48px;max-width:120px}#countryName{font-size:20px}
     #lockBtn{font-size:15.5px;padding:15px 28px;width:min(92vw,380px)}
     #resultCard{bottom:120px;padding:16px}
     .quickFacts{gap:6px}
@@ -837,16 +838,19 @@ function updateLobbySummary(){
 
 /* ================= PETA ================= */
 function initMap(){
-  map = L.map("map", {zoomControl:true, worldCopyJump:true, minZoom:2, maxZoom:12, zoomSnap:0.5,
+  map = L.map("map", {zoomControl:true, worldCopyJump:true, minZoom:2, maxZoom:12, zoomSnap:0.25,
+                      wheelPxPerZoomLevel:100, wheelDebounceTime:20,
                       tap:true, bounceAtZoomLimits:false}).setView([20,0],2);
   // Peta hijau ala Google Maps: Esri World Street Map (gratis, tanpa API key).
   // CATATAN: CARTO Voyager sekarang wajib API key (tile-nya watermark "API KEY REQUIRED"), jadi tidak dipakai.
   // Fallback otomatis ke OpenStreetMap standar kalau tile Esri gagal dimuat.
   const tileProviders = [
     {url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-     opts:{attribution:'Tiles &copy; Esri, Source: Esri, Maxar, Earthstar Geographics', maxZoom:19}},
+     opts:{attribution:'Tiles &copy; Esri, Source: Esri, Maxar, Earthstar Geographics', maxZoom:19,
+           updateWhenZooming:false, keepBuffer:4}},
     {url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-     opts:{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom:19}}
+     opts:{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom:19,
+           updateWhenZooming:false, keepBuffer:4}}
   ];
   let tileIdx = 0, tileErr = 0, curTiles = null;
   function addTiles(){
