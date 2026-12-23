@@ -305,7 +305,12 @@
       linear-gradient(180deg,rgba(3,13,26,.5) 0%,rgba(3,13,26,.28) 42%,rgba(3,13,26,.66) 100%),
       url("./bg-pilihan.jpg") center 38% / cover no-repeat,
       linear-gradient(180deg,#03101f 0%,#04182c 48%,#030c17 100%)}
-  #choicePanel{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,430px);pointer-events:auto;position:relative;z-index:1200}
+  #choicePanel{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,560px);pointer-events:auto;position:relative;z-index:1200}
+  /* Mode Pilihan Ganda: semua elemen sejajar dalam satu kolom selebar 560px (panel bendera,
+     petunjuk, tombol pilihan, dan kartu hasil), jadi tepinya lurus dan tidak terlihat miring/aneh. */
+  body.pilihanMode #flagPanel{max-width:min(92vw,560px)}
+  body.pilihanMode #instruction{width:min(92vw,560px);max-width:560px}
+  body.pilihanMode #resultCard{width:min(92vw,560px)}
   .choiceBtn{background:linear-gradient(160deg,rgba(8,44,79,.96),rgba(7,30,53,.96));color:#fff;border:1px solid rgba(125,211,252,.4);
     border-radius:14px;padding:13px 10px;font-size:14px;font-weight:900;letter-spacing:.3px;pointer-events:auto;position:relative;z-index:1201;touch-action:manipulation;min-height:48px}
   .choiceBtn:hover{border-color:#ffd84d;background:rgba(255,216,77,.18)}
@@ -1185,6 +1190,7 @@ function startGame(opts){
 }
 function backToLobby(){
   clearInterval(timerId); timerId = null;
+  document.body.classList.remove("pilihanMode");
   phase = "idle";
   const wasDemo = demoMode;
   demoMode = false; isDaily = false; TOTAL_ROUND = BASE_ROUND; streak = 0;
@@ -1267,6 +1273,7 @@ function useHint(){
 }
 function startRound(){
   clearGuessLayers();
+  document.body.classList.toggle("pilihanMode", quizStyle === "pilihan");
   current = questions[roundIndex];
   phase = "playing";
   hintUsed = false; choiceLocked = false;
@@ -1430,6 +1437,7 @@ function nextRound(){
   if(roundIndex >= TOTAL_ROUND) showEnd(); else startRound();
 }
 function showEnd(){
+  document.body.classList.remove("pilihanMode");
   phase = "idle";
   const correctCount = results.filter(r=>r.correct).length;
   const acc = Math.round((correctCount / TOTAL_ROUND) * 100);
