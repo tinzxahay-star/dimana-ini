@@ -1,6 +1,6 @@
 # 🌍 Dimana ini?
 
-Game tebak lokasi negara di peta dunia oleh **TINZX**. Bendera sebuah negara ditampilkan, lalu kamu menebak letaknya dengan menaruh pin di peta. Makin dekat tebakanmu, makin besar skormu.
+Game tebak negara di peta dunia oleh **TINZX**. Bendera sebuah negara ditampilkan, lalu kamu mencari negaranya di peta dan mengklik wilayahnya. Benar dapat poin penuh, salah langsung ketahuan.
 
 Satu halaman HTML, tanpa build. Bisa dipasang sebagai app (PWA) di HP maupun Windows, dan bisa dibuka offline setelah pertama kali dimuat.
 
@@ -37,13 +37,14 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di Windows, centan
 - **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan); nama negara tampil dalam **bahasa Inggris** agar cocok dengan peta dunia
 - **Rekor per mode** tersimpan di perangkat (localStorage) dan tampil di kartu lobby
 - **5 ronde**, masing-masing **30 detik**; timer berhenti saat tab tidak aktif dan tidak melar saat browser lambat
-- Skor berbasis **jarak** (dihitung dengan rumus haversine) ke **titik target acak** di dalam wilayah negara
-- **Titik target tidak selalu ibu kota**: tiap ronde satu titik di wilayah negara dipilih acak, dan poin mengikuti jarak tebakan ke titik itu
-- **Bisa dimainkan tanpa mouse**: tekan `SPASI` untuk menaruh pin di tengah peta, geser peta dengan tombol panah, tekan `SPASI` lagi untuk menjawab
+- Jawab dengan **mengklik wilayah negara** di peta (bukan menaruh pin): benar = **1000 poin**, salah / waktu habis = **0 poin**
+- Batas wilayah negara digambar dari data Natural Earth; negara kepulauan kecil (Singapura, Malta, Nauru, dll.) punya **titik klik** khusus
+- Setelah menjawab, negara yang benar ditandai **hijau** dan tebakan yang salah **merah**, jadi langsung kelihatan bedanya
+- **Bisa dimainkan tanpa mouse**: tekan `SPASI` untuk memilih negara di tengah peta, geser peta dengan tombol panah, tekan `SPASI` lagi untuk menjawab
 - Tombol **🏠 Lobby** (atau `Esc`) untuk keluar dari permainan kapan saja, plus **Kembali ke Lobby** di layar akhir
 - Mendukung **zoom 2 jari** di HP dan tata letak responsif (lobby bisa di-scroll di layar kecil)
 - Peta fallback otomatis (Esri World Street Map → OpenStreetMap) kalau tile gagal dimuat
-- Hasil akhir berisi skor total, rata-rata jarak, tebakan terdekat, pangkat/rank, dan riwayat tiap ronde
+- Hasil akhir berisi skor total, jumlah jawaban benar, akurasi, pangkat/rank, dan riwayat tiap ronde
 - Bendera non-persegi (mis. Nepal) tampil utuh, tidak terpotong
 
 ## 🛡️ Keamanan & Privasi
@@ -78,9 +79,9 @@ Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTM
 1. Di **lobby**, pilih **Seluruh Dunia** atau benua yang mau dimainkan.
 2. Tekan **MULAI MAIN**.
 3. Lihat bendera + nama negara di panel atas.
-4. Klik peta untuk menaruh pin tebakan.
+4. Klik wilayah negara yang menurutmu benar.
 5. Tekan **KUNCI JAWABAN** (atau `SPASI`) untuk menjawab.
-6. Pin jawaban asli muncul, dihubungkan garis oranye sepanjang selisih tebakanmu.
+6. Negara yang benar ditandai **hijau** (tebakan yang salah ditandai **merah**), lalu skor ronde muncul.
 7. Tekan **RONDE BERIKUTNYA** (atau `SPASI`) untuk lanjut.
 8. Setelah 5 ronde: **MAIN LAGI** (mode sama) atau **KEMBALI KE LOBBY** (ganti benua).
 
@@ -88,30 +89,22 @@ Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTM
 
 | Tombol | Aksi |
 | --- | --- |
-| `SPASI` | Taruh pin di tengah peta → atur posisi → `SPASI` lagi untuk mengunci jawaban → `SPASI` lagi untuk ronde berikutnya |
-| `Panah` | Geser peta saat pin dipasang lewat `SPASI` |
+| `SPASI` | Pilih negara di tengah peta → geser peta → `SPASI` lagi untuk mengunci jawaban → `SPASI` lagi untuk ronde berikutnya |
+| `Panah` | Geser peta setelah negara di tengah peta dipilih lewat `SPASI` |
 | `+` / `-` | Zoom peta (kontrol bawaan Leaflet) |
 | `Esc` | Keluar ke lobby (dengan konfirmasi) |
 
 ## 🏆 Penilaian
 
-Skor tiap ronde berdasarkan jarak tebakan ke **titik target** ronde itu (titik acak di dalam wilayah negara, bukan selalu ibu kota):
+Tiap ronde dinilai benar atau salah berdasarkan negara yang kamu klik:
 
-| Jarak | Poin |
+| Hasil | Poin |
 | --- | --- |
-| ≤ 80 km | 1000 (SEMPURNA! 🎉) |
-| 100 km | 985 |
-| 500 km | 724 |
-| 1000 km | 493 |
-| 1500 km | 335 |
-| 2500 km | 155 |
-| ≥ 4000 km | 50 |
+| Negara yang diklik benar | 1000 |
+| Salah negara | 0 |
+| Waktu habis / tidak menjawab | 0 |
 
-Di atas 80 km poin turun mulus mengikuti rumus `1000 × e^(-(km-80)/1300)` (minimum 50). Label hasil: < 400 km KEREN BANGET, < 1200 km BAGUS, < 2500 km LUMAYAN, sisanya JAUH BANGET.
-
-Tidak menjawab / waktu habis = **0 poin**.
-
-Pangkat akhir berdasarkan skor total (maksimal 5000 dari 5 ronde):
+Skor maksimal **5000** dari 5 ronde. Pangkat akhir berdasarkan skor total:
 
 | Skor | Pangkat |
 | --- | --- |
@@ -123,6 +116,7 @@ Pangkat akhir berdasarkan skor total (maksimal 5000 dari 5 ronde):
 
 ## 🔄 Update Terbaru
 
+- **Jawab dengan klik negara** (bukan pin lagi): wilayah negara di peta bisa diklik; jawaban benar = **1000 poin**, salah = 0. Negara yang benar ditandai hijau dan tebakan salah ditandai merah. Batas negara memakai data Natural Earth (disimpan di `countries.js`), dan 30 negara kecil yang tidak punya polygon diberi titik klik. Rekor direset karena aturan skor berubah (kunci `dimana-ini-best-v3-`). **Service worker v16**.
 - **Shortcut Desktop di Windows**: panduan install sekarang menjelaskan centang **“Create desktop shortcut”** saat install, plus cara menyalin shortcut dari Start Menu ke Desktop kalau terlanjur belum dibuat. Ikon app di HP tetap seperti biasa.
 - **5 ronde per game** (sebelumnya 15), **nama negara dalam bahasa Inggris** agar cocok dengan label peta dunia, dan **pin target acak** di wilayah negara (bukan selalu ibu kota) dengan poin yang turun mulus mengikuti jarak ke pin itu.
 - **Gameplay lebih halus**: pin tebakan tidak berkedip saat dipasang ulang, ada animasi pin & kartu hasil, bendera ronde berikutnya dimuat lebih dulu, dan animasi peta tidak saling tabrak.
@@ -150,6 +144,7 @@ Pangkat akhir berdasarkan skor total (maksimal 5000 dari 5 ronde):
 ```
 web gabut/
 ├── index.html              # game utama (single page)
+├── countries.js            # batas wilayah negara (Natural Earth) untuk diklik di peta
 ├── manifest.webmanifest    # metadata app (nama, ikon, warna) untuk install PWA
 ├── sw.js                   # service worker: cache offline
 ├── bg-download.jpg         # background hero download (landscape / desktop)
@@ -159,7 +154,7 @@ web gabut/
 └── README.md
 ```
 
-File yang perlu di-deploy ke hosting: `index.html`, `manifest.webmanifest`, `sw.js`, `bg-download.jpg`, `bg-download-mobile.jpg`, dan folder `icons/`.
+File yang perlu di-deploy ke hosting: `index.html`, `countries.js`, `manifest.webmanifest`, `sw.js`, `bg-download.jpg`, `bg-download-mobile.jpg`, dan folder `icons/`.
 
 ## 🗂️ Data Negara
 
@@ -173,8 +168,8 @@ Semua data ada di dalam file HTML sebagai array JavaScript:
 
 - `code` → kode negara 2 huruf untuk gambar bendera (flagcdn.com) dan nama Inggris
 - `name` → nama di data (dipakai sebagai fallback kalau nama Inggris tidak tersedia)
-- `lat`/`lng` → titik pusat, dipakai kalau negara tidak punya `points`
-- `points` → daftar titik referensi di dalam wilayah negara; tiap ronde satu titik dipilih **acak** sebagai titik target, lalu skor dihitung dari jarak tebakan ke titik itu
+- `lat`/`lng` → titik pusat; dipakai untuk memusatkan peta dan menaruh titik klik negara kecil
+- `points` → daftar titik referensi di dalam wilayah negara (data cadangan; tidak lagi dipakai untuk skor karena jawaban dinilai dari negara yang diklik)
 - `benua` → filter mode (`asia`, `eropa`, `amerika`, `afrika`, `oceania`)
 
 Menambah negara cukup menambahkan objek baru ke array `COUNTRIES` atau `EXTRA_COUNTRIES`.
@@ -184,6 +179,7 @@ Menambah negara cukup menambahkan objek baru ke array `COUNTRIES` atau `EXTRA_CO
 - HTML, CSS, dan JavaScript murni (tanpa framework)
 - [Leaflet 1.9.4](https://leafletjs.com/) untuk peta interaktif
 - Tile peta: Esri World Street Map (fallback: OpenStreetMap)
+- Batas wilayah negara: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Bendera: [flagcdn.com](https://flagcdn.com/)
 - PWA (Web App Manifest + Service Worker) untuk install di HP/Windows dan caching offline
 
