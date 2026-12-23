@@ -39,7 +39,7 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di Windows, centan
 - **5 ronde**, masing-masing **30 detik**; timer berhenti saat tab tidak aktif dan tidak melar saat browser lambat
 - Jawab dengan **mengklik wilayah negara** di peta (bukan menaruh pin): benar = **1000 poin**, salah / waktu habis = **0 poin**
 - Batas wilayah negara digambar dari data Natural Earth; negara kepulauan kecil (Singapura, Malta, Nauru, dll.) punya **titik klik** khusus
-- Setelah menjawab, negara yang benar ditandai **hijau** dan tebakan yang salah **merah**, jadi langsung kelihatan bedanya
+- Setelah menjawab, negara yang benar ditandai **hijau** dan tebakan yang salah **merah**, jadi langsung kelihatan bedanya. Kalau salah, lokasi jawaban diberi label dan garis putus-putus ke tebakanmu beserta jaraknya (km) supaya bisa belajar
 - **Bisa dimainkan tanpa mouse**: tekan `SPASI` untuk memilih negara di tengah peta, geser peta dengan tombol panah, tekan `SPASI` lagi untuk menjawab
 - Tombol **🏠 Lobby** (atau `Esc`) untuk keluar dari permainan kapan saja, plus **Kembali ke Lobby** di layar akhir
 - Mendukung **zoom 2 jari** di HP dan tata letak responsif (lobby bisa di-scroll di layar kecil)
@@ -81,7 +81,7 @@ Di FluxCode: buka `index.html` lalu tekan **Ctrl+K V** untuk melihat preview HTM
 3. Lihat bendera + nama negara di panel atas.
 4. Klik wilayah negara yang menurutmu benar.
 5. Tekan **KUNCI JAWABAN** (atau `SPASI`) untuk menjawab.
-6. Negara yang benar ditandai **hijau** (tebakan yang salah ditandai **merah**), lalu skor ronde muncul.
+6. Negara yang benar ditandai **hijau** (tebakan yang salah ditandai **merah**); kalau salah, ada garis jarak ke jawaban, lalu skor ronde muncul.
 7. Tekan **RONDE BERIKUTNYA** (atau `SPASI`) untuk lanjut.
 8. Setelah 5 ronde: **MAIN LAGI** (mode sama) atau **KEMBALI KE LOBBY** (ganti benua).
 
@@ -116,6 +116,7 @@ Skor maksimal **5000** dari 5 ronde. Pangkat akhir berdasarkan skor total:
 
 ## 🔄 Update Terbaru
 
+- **Belajar dari kesalahan**: kalau jawaban salah, lokasi negara yang benar diberi label hijau dan garis putus-putus dari tebakanmu, lengkap dengan jarak dalam km. Peta juga menampilkan tebakan dan jawaban sekaligus. Titik negara kecil tidak lagi tampil hijau di peta (tetap bisa diklik). **Service worker v17**.
 - **Jawab dengan klik negara** (bukan pin lagi): wilayah negara di peta bisa diklik; jawaban benar = **1000 poin**, salah = 0. Negara yang benar ditandai hijau dan tebakan salah ditandai merah. Batas negara memakai data Natural Earth (disimpan di `countries.js`), dan 30 negara kecil yang tidak punya polygon diberi titik klik. Rekor direset karena aturan skor berubah (kunci `dimana-ini-best-v3-`). **Service worker v16**.
 - **Shortcut Desktop di Windows**: panduan install sekarang menjelaskan centang **“Create desktop shortcut”** saat install, plus cara menyalin shortcut dari Start Menu ke Desktop kalau terlanjur belum dibuat. Ikon app di HP tetap seperti biasa.
 - **5 ronde per game** (sebelumnya 15), **nama negara dalam bahasa Inggris** agar cocok dengan label peta dunia, dan **pin target acak** di wilayah negara (bukan selalu ibu kota) dengan poin yang turun mulus mengikuti jarak ke pin itu.
