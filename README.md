@@ -32,7 +32,12 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di Windows, centan
 
 ## ✨ Fitur
 
-- **Gerbang download**: layar awal bergaya landing page (hero biru laut, tombol install, panduan Android/iPhone/Windows, dan daftar fitur); lobby hanya terbuka setelah app di-install (mode standalone) atau file dibuka langsung dari perangkat
+- **Gerbang download**: layar awal bergaya landing page (hero biru laut, tombol install, panduan Android/iPhone/Windows, dan daftar fitur); lobby hanya terbuka setelah app di-install (mode standalone) atau file dibuka langsung dari perangkat — ditambah **demo 3 ronde langsung di browser** tanpa install (skor tidak disimpan)
+- **Bonus ronde**: jawaban benar = 1000 poin dasar + bonus kecepatan (sisa detik × 10) + bonus streak; tombol **💡 Hint zoom** memotong 200 poin bila benar. Salah / waktu habis tetap 0 poin karena konsepnya **klik negara yang benar**, bukan pin
+- **3 gaya soal**: Klik Peta + Bendera, Nama Saja (tanpa bendera), dan Pilihan Ganda Bendera
+- **📅 Tantangan Harian**: 5 negara yang sama untuk semua pemain pada tanggal yang sama, rekor harian tersimpan terpisah
+- **📚 Kemajuan belajar**: negara yang pernah ditemui dan pernah benar tercatat (localStorage) dan tampil di lobby; nama Indonesia ditampilkan mendampingi nama Inggris
+- **📤 Bagikan hasil**: tombol share di layar akhir (Web Share API, fallback salin teks)
 - **Lobby** untuk memilih wilayah: **Seluruh Dunia** atau satu benua (**Asia, Eropa, Amerika, Afrika, Oceania**) — jumlah negaranya ditampilkan di tiap pilihan
 - **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan); nama negara tampil dalam **bahasa Inggris** agar cocok dengan peta dunia
 - **Rekor per mode** tersimpan di perangkat (localStorage) dan tampil di kartu lobby
@@ -101,11 +106,11 @@ Tiap ronde dinilai benar atau salah berdasarkan negara yang kamu klik:
 
 | Hasil | Poin |
 | --- | --- |
-| Negara yang diklik benar | 1000 |
+| Negara yang diklik benar | 1000 dasar + bonus kecepatan (sisa detik × 10) + bonus streak (maks. +200), dikurangi 200 bila memakai hint |
 | Salah negara | 0 |
 | Waktu habis / tidak menjawab | 0 |
 
-Skor maksimal **5000** dari 5 ronde. Pangkat akhir berdasarkan skor total:
+Skor dasar 5 ronde adalah **5000**, dan bisa lebih besar karena bonus kecepatan/streak. Pangkat akhir berdasarkan skor total:
 
 | Skor | Pangkat |
 | --- | --- |
