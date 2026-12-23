@@ -590,7 +590,6 @@
     <div id="rankSub">Luar biasa!</div>
     <div id="lbRow" style="display:none">
       <span id="lbUser" style="font-weight:800;color:#a8d4f5;font-size:13px"></span>
-      <button class="lobbyBtn" id="lbSubmit" type="button">🏆 Simpan ke papan skor</button>
     </div>
     <div id="historyList"></div>
     <div class="endBtns">
@@ -1304,6 +1303,7 @@ function extendQuestions(){
 function flagTag(code){ return '<img class="inlineFlag" src="https://flagcdn.com/w160/'+code+'.png" alt="">'; }
 /* ===== Papan skor online (mode Endless) lewat /api/leaderboard di Vercel ===== */
 const LB_URL = "./api/leaderboard";
+let lbAutoSent = false; // kirim otomatis sekali per run Endless selesai
 function escHtml(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function renderBoard(entries){
   const list = document.getElementById("boardList"); if(!list) return;
@@ -1446,6 +1446,7 @@ function closeBoard(){
 function startGame(opts){
   isDaily = !!(opts && opts.daily === true);
   endlessMode = !!(opts && opts.endless === true && !isDaily);
+  lbAutoSent = false;
   if(endlessMode){ demoMode = false; }
   if(isDaily){ demoMode = false; TOTAL_ROUND = BASE_ROUND; }
   else if(!demoMode){ TOTAL_ROUND = BASE_ROUND; }
@@ -1755,9 +1756,8 @@ function showEnd(){
     lbRow.style.display = endlessMode ? "flex" : "none";
     if(endlessMode){
       const lu = document.getElementById("lbUser");
-      if(lu) lu.innerHTML = hasSession() ? "Sebagai <b style=\"color:#ffd84d\">" + escHtml(sessionUser) + "</b>" : "Masuk dulu untuk menyimpan skor";
-      const sb = document.getElementById("lbSubmit");
-      if(sb){ sb.disabled = false; sb.textContent = "🏆 Simpan ke papan skor"; }
+      if(lu) lu.innerHTML = hasSession() ? "Sebagai <b style=\"color:#ffd84d\">" + escHtml(sessionUser) + "</b>" : "Masuk dulu untuk papan skor";
+      if(!lbAutoSent){ lbAutoSent = true; autoSubmitScore(); }
       if(correctCount > 0) fxEnd();
       if(correctCount >= 5) spawnConfetti(40);
     }
@@ -1848,19 +1848,20 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   updateSoundBtn(); this.blur();
   if(soundOn) tone(880, 0, .1, "sine", .12);
 });
-document.getElementById("lbSubmit").addEventListener("click", function(){
-  const btn = this;
-  const name = sessionUser || "Pemain";
+/* Skor Endless terkirim otomatis begitu run selesai (tanpa tombol upload).
+   Server menyimpan skor terbaik tiap akun: benar 3 tercatat 3, main lagi benar 4 naik jadi 4. */
+function autoSubmitScore(){
+  const lu = document.getElementById("lbUser");
   const correctCount = results.filter(function(r){ return r.correct; }).length;
-  btn.disabled = true; btn.textContent = "Mengirim…";
-  lbSubmitEntry({name: name, correct: correctCount, score: score}).then(function(){
-    btn.textContent = "✅ Tersimpan di papan skor!";
-    setTimeout(openBoard, 700);
+  const setStatus = function(t){ if(lu) lu.innerHTML = t; };
+  if(!hasSession()){ setStatus("🏆 Masuk dulu untuk papan skor"); return; }
+  if(!sessionServer){ setStatus("🏆 Papan skor online belum aktif di server"); return; }
+  lbSubmitEntry({correct: correctCount, score: score}).then(function(){
+    setStatus("✅ Papan skor terupdate otomatis — <b style=\"color:#ffd84d\">" + correctCount + " negara</b> untuk " + escHtml(sessionUser));
   }).catch(function(err){
-    btn.disabled = false;
-    btn.textContent = (err && err.code === "not_configured") ? "⚠️ Papan skor belum aktif" : "⚠️ Gagal menyimpan, coba lagi";
+    setStatus((err && (err.code === "not_configured" || err.code === "unauthorized")) ? "🏆 Papan skor online belum aktif" : "⚠️ Skor belum terkirim (offline?)");
   });
-});
+}
 async function handleAuth(mode){
   const msg = document.getElementById("loginMsg");
   const u = (document.getElementById("loginUser").value || "").trim().slice(0, 18);
