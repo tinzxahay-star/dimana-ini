@@ -38,6 +38,8 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di Windows, centan
 - **📅 Tantangan Harian**: 5 negara yang sama untuk semua pemain pada tanggal yang sama, rekor harian tersimpan terpisah
 - **📚 Kemajuan belajar**: negara yang pernah ditemui dan pernah benar tercatat (localStorage) dan tampil di lobby; nama Indonesia ditampilkan mendampingi nama Inggris
 - **📤 Bagikan hasil**: tombol share di layar akhir (Web Share API, fallback salin teks)
+- **♾️ Mode Endless + papan skor online**: main terus sampai 1× salah/waktu habis langsung selesai; jumlah negara yang benar dibandingkan di papan skor yang bisa dilihat siapa saja (`/api/leaderboard` di Vercel). Papan skor butuh storage Vercel KV (Upstash): di dashboard Vercel pilih Storage → Create Database → KV, env `KV_REST_API_URL`/`KV_REST_API_TOKEN` terisi otomatis, lalu redeploy. Tanpa itu papan menampilkan "belum diaktifkan".
+- **🔊 Efek suara/getar/confetti**: benar/salah, tick 3 detik terakhir, dan fanfare akhir permainan (WebAudio, tanpa file eksternal; bisa dimatikan dari tombol 🔊 di HUD)
 - **Lobby** untuk memilih wilayah: **Seluruh Dunia** atau satu benua (**Asia, Eropa, Amerika, Afrika, Oceania**) — jumlah negaranya ditampilkan di tiap pilihan
 - **198 negara** lengkap dengan bendera (tidak ada yang mengulang dalam satu permainan); nama negara tampil dalam **bahasa Inggris** agar cocok dengan peta dunia
 - **Rekor per mode** tersimpan di perangkat (localStorage) dan tampil di kartu lobby
