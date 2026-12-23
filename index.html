@@ -298,11 +298,13 @@
   #progressSummary,#dailyInfo{display:block;font-size:12px;font-weight:700;color:#a8d4f5;margin:0 auto 10px;max-width:480px;line-height:1.5}
   #progressSummary b,#dailyInfo b{color:#ffd84d}
   #dailyBtn{margin-bottom:12px}
-  #choicePanel{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,430px);pointer-events:auto}
+  #choicePanel{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,430px);pointer-events:auto;position:relative;z-index:1200}
   .choiceBtn{background:linear-gradient(160deg,rgba(8,44,79,.96),rgba(7,30,53,.96));color:#fff;border:1px solid rgba(125,211,252,.4);
-    border-radius:14px;padding:13px 10px;font-size:14px;font-weight:900;letter-spacing:.3px}
+    border-radius:14px;padding:13px 10px;font-size:14px;font-weight:900;letter-spacing:.3px;pointer-events:auto;position:relative;z-index:1201;touch-action:manipulation;min-height:48px}
   .choiceBtn:hover{border-color:#ffd84d;background:rgba(255,216,77,.18)}
-  .choiceBtn:disabled{opacity:.6}
+  .choiceBtn:disabled{opacity:.65}
+  .choiceBtn.pickedCorrect{background:linear-gradient(135deg,#34e07a,#0ea968);border-color:#bbf7d0;color:#fff;opacity:1}
+  .choiceBtn.pickedWrong{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#fecaca;color:#fff;opacity:1}
   #hintBtn{pointer-events:auto}
   .endBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
   .lobbyBtn{background:rgba(255,255,255,.06);color:#dbeafe;border:1.5px solid rgba(255,255,255,.2);border-radius:999px;
@@ -814,7 +816,7 @@ const HINT_COST = 200;
 let TOTAL_ROUND = BASE_ROUND; // demo di browser memakai 3 ronde
 let demoMode = false; // true saat main demo dari layar download (skor tidak disimpan)
 let isDaily = false; // true saat Tantangan Harian (soal tersimpan per tanggal)
-let streak = 0, hintUsed = false;
+let streak = 0, hintUsed = false, choiceLocked = false;
 let quizStyle = "peta"; // peta | nama | pilihan
 try { const s = localStorage.getItem("dimana-ini-style"); if(s === "nama" || s === "pilihan") quizStyle = s; } catch(e){}
 
@@ -831,11 +833,11 @@ let results = [];
 /* ================= LOBBY ================= */
 const MODES = [
   {id:"dunia",   emoji:"🌍", name:"Seluruh Dunia"},
-  {id:"asia",    emoji:"🌏", name:"Asia"},
+  {id:"asia",    emoji:"⛩️", name:"Asia"},
   {id:"eropa",   emoji:"🏰", name:"Eropa"},
-  {id:"amerika", emoji:"🌎", name:"Amerika"},
+  {id:"amerika", emoji:"🗽", name:"Amerika"},
   {id:"afrika",  emoji:"🦁", name:"Afrika"},
-  {id:"oceania", emoji:"🏝️", name:"Oceania"}
+  {id:"oceania", emoji:"🦘", name:"Oceania"}
 ];
 /* Statistik belajar per negara (disimpan lokal): {code:{seen,correct}} */
 const STATS_KEY = "dimana-ini-stats-v1";
@@ -1018,7 +1020,15 @@ function refreshCountryStyles(){
 }
 function onCountryClick(code){
   if(phase !== "playing") return;
-  if(quizStyle === "pilihan"){ document.getElementById("instruction").innerHTML = "❓ Mode pilihan ganda — pilih nama negara di tombol bawah, bukan di peta."; return; }
+  if(quizStyle === "pilihan"){
+    // Fallback anti-stuck: klik negara di peta juga dihitung sebagai jawaban pilihan ganda.
+    if(choiceLocked) return;
+    if(!isPoolCode(code)){ document.getElementById("instruction").innerHTML = "🙈 Itu di luar wilayah mode ini. Pilih negara di <b>"+modeInfo(mode).name+"</b>."; return; }
+    const panel = document.getElementById("choicePanel");
+    let btn = null; if(panel) btn = panel.querySelector('button[data-code="'+code+'"]');
+    pickChoice(code, btn);
+    return;
+  }
   if(!isPoolCode(code)){
     document.getElementById("instruction").innerHTML =
       "🙈 Itu di luar wilayah mode ini. Pilih negara di <b>" + modeInfo(mode).name + "</b>.";
@@ -1202,6 +1212,21 @@ function clearGuessLayers(){
   clearRevealLayers();
   refreshCountryStyles();
 }
+// Jawaban pilihan ganda dikunci sekali saja, diberi highlight sesaat, lalu direveal.
+// Guard choiceLocked mencegah dobel-klik / Space / timeout menumpuk dan membuat game stuck.
+function pickChoice(code, btn){
+  if(phase !== "playing" || choiceLocked) return;
+  choiceLocked = true;
+  guessCode = code; refreshCountryStyles();
+  const panel = document.getElementById("choicePanel");
+  panel.querySelectorAll("button").forEach(function(x){
+    x.disabled = true;
+    if(x.dataset.code === code) x.classList.add(code === current.code ? "pickedCorrect" : "pickedWrong");
+    if(x.dataset.code === current.code && code !== current.code) x.classList.add("pickedCorrect");
+  });
+  if(btn) btn.blur();
+  setTimeout(function(){ if(phase === "playing") reveal(true); }, 650);
+}
 // Pilihan ganda: target + 3 pengecoh dari benua yang sama bila bisa.
 function buildChoicePanel(){
   const panel = document.getElementById("choicePanel");
@@ -1212,15 +1237,11 @@ function buildChoicePanel(){
   while(picks.length < 3 && others.length){ const c = others.splice(Math.floor(Math.random()*others.length),1)[0]; if(c) picks.push(c); }
   const opts = shuffle([current].concat(picks));
   panel.innerHTML = "";
-  opts.forEach(function(c){
+  opts.forEach(function(c, idx){
     const b = document.createElement("button");
-    b.className = "choiceBtn"; b.type = "button"; b.textContent = c.name;
-    b.addEventListener("click", function(){
-      if(phase !== "playing") return;
-      guessCode = c.code; refreshCountryStyles();
-      panel.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
-      lockAnswer();
-    });
+    b.className = "choiceBtn"; b.type = "button"; b.innerHTML = "<small style=\"opacity:.65;font-weight:800\">"+(idx+1)+". </small>" + c.name;
+    b.dataset.code = c.code;
+    b.addEventListener("click", function(){ pickChoice(c.code, b); });
     panel.appendChild(b);
   });
   panel.style.display = "grid";
@@ -1242,7 +1263,7 @@ function startRound(){
   clearGuessLayers();
   current = questions[roundIndex];
   phase = "playing";
-  hintUsed = false;
+  hintUsed = false; choiceLocked = false;
   const hintBtn = document.getElementById("hintBtn");
   hintBtn.disabled = false; hintBtn.textContent = "💡 Hint zoom (-"+HINT_COST+" poin)";
   hintBtn.style.display = quizStyle === "pilihan" ? "none" : "block";
@@ -1251,11 +1272,14 @@ function startRound(){
   document.getElementById("nextBtn").style.display = "none";
   document.getElementById("resultCard").style.display = "none";
   document.getElementById("instruction").innerHTML = quizStyle === "pilihan"
-    ? "❓ Bendera apa ini? Pilih <b>nama negara</b> yang benar di tombol bawah!"
+    ? "❓ Bendera apa ini? Klik tombolnya, tekan <b>1–4</b>, atau klik negaranya di peta!"
     : quizStyle === "nama"
       ? "🧭 Tanpa bendera — <b>klik negara</b> yang namanya tertulis di atas!"
       : "🗺️ <b>Klik negara</b> di peta yang sesuai dengan bendera di atas!";
   buildChoicePanel();
+  // Lepas fokus dari tombol ronde sebelumnya (mis. RONDE BERIKUTNYA yang kini tersembunyi)
+  // supaya SPASI tidak memicu klik tombol basi dan membuat ronde lompat/stuck.
+  if(document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
   const fi = document.getElementById("flagImg");
   fi.style.display = quizStyle === "nama" ? "none" : "block";
   fi.src = "https://flagcdn.com/w320/"+current.code+".png";
@@ -1273,8 +1297,9 @@ function startRound(){
   document.getElementById("distTxt").title = "";
   refreshCountryStyles();
   if(map){ map.stop(); fitModeBounds(true); }
-  // Fokus ke peta biar tombol panah langsung bisa menggeser peta (mode keyboard-only)
-  if(map) map.getContainer().focus({preventScroll:true});
+  // Fokus ke peta biar tombol panah langsung bisa menggeser peta (mode keyboard-only).
+  // Mode pilihan ganda tidak difokuskan ke peta supaya klik tombol di HP tidak tertahan.
+  if(map && quizStyle !== "pilihan") map.getContainer().focus({preventScroll:true});
   startTimer();
 }
 function updateHud(){
@@ -1344,6 +1369,7 @@ function lockAnswer(){
   reveal(true);
 }
 function reveal(hasGuess){
+  if(phase === "revealed") return; // cegah reveal ganda (highlight pilihan vs timeout)
   phase = "revealed";
   document.getElementById("lockBtn").disabled = true;
   const picked = hasGuess ? COUNTRY_BY_CODE[guessCode] : null;
@@ -1428,6 +1454,23 @@ function showEnd(){
 function handleSpaceKey(e){
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   const isSpace = e.code === "Space" || e.key === " " || e.key === "Spacebar";
+  // Mode pilihan ganda: angka 1-4 menjawab; SPASI tidak memilih negara di tengah peta
+  // (jalur lama itu yang membuat ronde terasa stuck, karena tombol kunci disembunyikan).
+  if(phase === "playing" && quizStyle === "pilihan"){
+    if(!isSpace && ["1","2","3","4"].indexOf(e.key) !== -1){
+      e.preventDefault(); if(e.repeat || choiceLocked) return;
+      const btns = document.querySelectorAll("#choicePanel .choiceBtn");
+      const b = btns[parseInt(e.key, 10) - 1];
+      if(b) pickChoice(b.dataset.code, b);
+      return;
+    }
+    if(isSpace){
+      e.preventDefault(); if(e.repeat || choiceLocked) return;
+      document.getElementById("instruction").innerHTML = "❓ Di mode ini jawab dengan tombol pilihan, tombol <b>1–4</b>, atau klik negaranya di peta.";
+      return;
+    }
+    return;
+  }
   if(!isSpace) return;
   const ae = document.activeElement;
   const onControl = ae && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
