@@ -301,8 +301,8 @@
   }
   .styleChip:hover{background:rgba(255,255,255,.14)}
   .styleChip.active{background:linear-gradient(135deg,#ffd84d,#ff8a1e);color:#231300;border-color:#ffe89a}
-  #progressSummary,#dailyInfo{display:block;font-size:12px;font-weight:700;color:#a8d4f5;margin:0 auto 10px;max-width:480px;line-height:1.5}
-  #progressSummary b,#dailyInfo b{color:#ffd84d}
+  #progressSummary,#dailyInfo,#userInfo{display:block;font-size:12px;font-weight:700;color:#a8d4f5;margin:0 auto 10px;max-width:480px;line-height:1.5}
+  #progressSummary b,#dailyInfo b,#userInfo b{color:#ffd84d}
   #dailyBtn{margin-bottom:12px}
   /* Latar khusus mode Pilihan Ganda: menutup peta selama soal berlangsung (peta tidak bisa diklik).
      Setelah jawaban dibuka, latar ini disembunyikan agar negara yang benar terlihat di peta. */
@@ -561,6 +561,8 @@
     <span id="dailyInfo"></span>
     <button class="lobbyBtn" id="endlessBtn" type="button">♾️ Endless — 1× salah langsung selesai</button>
     <button class="lobbyBtn" id="boardBtn" type="button">🏆 Papan Skor Online</button>
+    <span id="userInfo"></span>
+    <button class="lobbyBtn" id="logoutBtn" type="button">🚪 Keluar akun</button>
     <button class="updateChip" id="updateChip" type="button" hidden>🔄 Versi baru tersedia · MUAT ULANG</button>
     <div class="howtoPanel">
       <div class="howtoRow"><span aria-hidden="true">⌨️</span><p><b>Tanpa mouse?</b> Tekan <b>SPASI</b> buat memilih negara di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab.</p></div>
@@ -587,7 +589,7 @@
     <div id="rankText">Master Peta 🗺️</div>
     <div id="rankSub">Luar biasa!</div>
     <div id="lbRow" style="display:none">
-      <input id="lbName" maxlength="18" placeholder="Nama kamu" autocomplete="off">
+      <span id="lbUser" style="font-weight:800;color:#a8d4f5;font-size:13px"></span>
       <button class="lobbyBtn" id="lbSubmit" type="button">🏆 Simpan ke papan skor</button>
     </div>
     <div id="historyList"></div>
@@ -596,6 +598,27 @@
       <button class="lobbyBtn" id="shareBtn" type="button">📤 Bagikan hasil</button>
       <button class="lobbyBtn" id="lobbyBtn">🏠 KEMBALI KE LOBBY</button>
     </div>
+  </div>
+</div>
+
+<!-- LOGIN / BUAT AKUN (sebelum masuk lobby) -->
+<div class="overlay hidden" id="loginScreen">
+  <div class="card">
+    <div class="logoBadge"><svg class="logoMark" viewBox="0 0 96 96" aria-hidden="true"><use href="#logoMark"/></svg></div>
+    <p class="brandTag">AKUN PEMAIN · TINZX</p>
+    <h1>MASUK<br><span class="accent">DULU YA!</span></h1>
+    <p class="subtitle">Buat username sekali, akunmu permanen dan dipakai di papan skor online.<br>Sudah punya akun? Tinggal masuk saja.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:14px">
+      <input id="loginUser" maxlength="18" placeholder="Username (3–18 karakter)" autocomplete="username" style="background:rgba(255,255,255,.08);border:1px solid rgba(125,211,252,.4);border-radius:999px;color:#fff;font-weight:800;font-size:15px;padding:13px 18px;width:min(88vw,340px);text-align:center;font-family:inherit">
+      <input id="loginPass" type="password" maxlength="64" placeholder="Password (min. 4 karakter)" autocomplete="current-password" style="background:rgba(255,255,255,.08);border:1px solid rgba(125,211,252,.4);border-radius:999px;color:#fff;font-weight:800;font-size:15px;padding:13px 18px;width:min(88vw,340px);text-align:center;font-family:inherit">
+    </div>
+    <p id="loginMsg" style="min-height:20px;font-size:13px;font-weight:800;color:#ffd84d;margin-bottom:12px"></p>
+    <div class="endBtns">
+      <button class="bigBtn" id="loginBtn" type="button">🚪 MASUK</button>
+      <button class="lobbyBtn" id="registerBtn" type="button">✨ Buat akun baru</button>
+    </div>
+    <div class="howtoRow" style="margin-top:16px"><span aria-hidden="true">🔒</span><p style="font-size:11.5px;line-height:1.55;color:#a8c9e2">Username yang terdaftar dipakai sebagai namamu di papan skor. Siapa saja bisa melihat papan skornya, tapi hanya pemilik akun yang bisa menyimpan skor atas namanya.</p></div>
+    <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
   </div>
 </div>
 
@@ -965,6 +988,7 @@ function buildLobby(){
   updateLobbySummary();
   updateProgressSummary();
   buildStyleLobby();
+  updateUserInfo();
 }
 function selectMode(m){
   mode = m;
@@ -1302,10 +1326,113 @@ async function loadBoard(){
   } catch(e){ list.innerHTML = '<div class="bRow"><span>📴 Papan skor tidak bisa dimuat (offline?). Coba muat ulang.</span></div>'; }
 }
 async function lbSubmitEntry(entry){
-  const r = await fetch(LB_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(entry)});
+  const headers = {"Content-Type": "application/json"};
+  if(sessionToken && sessionToken.indexOf("local:") !== 0) headers.Authorization = "Bearer " + sessionToken;
+  const r = await fetch(LB_URL, {method: "POST", headers: headers, body: JSON.stringify({action: "submit", correct: entry.correct, score: entry.score})});
   const d = await r.json().catch(function(){ return {}; });
   if(!r.ok) { const err = new Error("lb " + r.status); err.code = d.error || ""; throw err; }
   return d;
+}
+/* ===== Akun pemain: login sebelum lobby, logout untuk ganti akun ===== */
+let sessionUser = null, sessionToken = null, sessionServer = false;
+try {
+  sessionToken = localStorage.getItem("dimana-session-token");
+  sessionUser = localStorage.getItem("dimana-session-user");
+  sessionServer = localStorage.getItem("dimana-session-server") === "1";
+  if(!sessionToken || !sessionUser){ sessionToken = null; sessionUser = null; }
+} catch(e){}
+function hasSession(){ return !!(sessionToken && sessionUser); }
+function saveSession(token, user, server){
+  sessionToken = token; sessionUser = user; sessionServer = !!server;
+  try {
+    localStorage.setItem("dimana-session-token", token);
+    localStorage.setItem("dimana-session-user", user);
+    localStorage.setItem("dimana-session-server", server ? "1" : "0");
+  } catch(e){}
+}
+function clearSession(){
+  sessionToken = null; sessionUser = null; sessionServer = false;
+  try {
+    localStorage.removeItem("dimana-session-token");
+    localStorage.removeItem("dimana-session-user");
+    localStorage.removeItem("dimana-session-server");
+  } catch(e){}
+}
+function updateUserInfo(){
+  const el = document.getElementById("userInfo");
+  if(el) el.innerHTML = hasSession() ? "👤 Masuk sebagai <b>" + escHtml(sessionUser) + "</b>" + (sessionServer ? "" : " (akun perangkat ini)") : "";
+}
+async function sha256hex(s){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+}
+function localAccounts(){
+  try { return JSON.parse(localStorage.getItem("dimana-local-accts-v1") || "{}") || {}; } catch(e){ return {}; }
+}
+async function authCall(action, username, password){
+  const r = await fetch(LB_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: action, username: username, password: password})});
+  const d = await r.json().catch(function(){ return {}; });
+  if(r.ok && d.token) return d;
+  const err = new Error("auth " + r.status);
+  err.code = d.error || (r.status >= 500 || r.status === 404 ? "not_configured" : "");
+  err.status = r.status;
+  throw err;
+}
+async function authRegister(username, password){
+  try {
+    const d = await authCall("register", username, password);
+    return {token: d.token, username: d.username || username, server: true};
+  } catch(e){
+    if(e.code === "not_configured"){
+      const lower = username.toLowerCase();
+      const accts = localAccounts();
+      if(accts[lower]) { const t = new Error("taken"); t.code = "username_taken"; throw t; }
+      accts[lower] = {name: username, pass: await sha256hex(password + "::" + lower)};
+      try { localStorage.setItem("dimana-local-accts-v1", JSON.stringify(accts)); } catch(err){}
+      return {token: "local:" + lower, username: username, server: false};
+    }
+    throw e;
+  }
+}
+async function authLogin(username, password){
+  try {
+    const d = await authCall("login", username, password);
+    return {token: d.token, username: d.username || username, server: true};
+  } catch(e){
+    if(e.code === "not_configured" || e.code === "invalid_credentials"){
+      const lower = username.toLowerCase();
+      const acct = localAccounts()[lower];
+      if(acct && acct.pass === await sha256hex(password + "::" + lower)){
+        return {token: "local:" + lower, username: acct.name, server: false};
+      }
+      if(e.code === "not_configured"){ const t = new Error("notfound"); t.code = "invalid_credentials"; throw t; }
+    }
+    throw e;
+  }
+}
+function showLoginScreen(msg){
+  const ls = document.getElementById("loginScreen");
+  const ss = document.getElementById("startScreen");
+  if(ss) ss.classList.add("hidden");
+  if(ls) ls.classList.remove("hidden");
+  const m = document.getElementById("loginMsg");
+  if(m && msg) m.textContent = msg;
+}
+function enterLobby(){
+  const ls = document.getElementById("loginScreen");
+  if(ls) ls.classList.add("hidden");
+  const ss = document.getElementById("startScreen");
+  if(ss) ss.classList.remove("hidden");
+  updateUserInfo();
+  if(map) fitModeBounds(true);
+}
+function doLogout(){
+  clearSession();
+  closeBoard();
+  const es = document.getElementById("endScreen"); if(es) es.classList.add("hidden");
+  document.getElementById("loginUser").value = "";
+  document.getElementById("loginPass").value = "";
+  showLoginScreen("Kamu sudah keluar. Masuk lagi atau buat akun baru untuk ganti pemain.");
 }
 function openBoard(){
   const b = document.getElementById("boardScreen"); if(b) b.classList.remove("hidden");
@@ -1627,8 +1754,8 @@ function showEnd(){
   if(lbRow){
     lbRow.style.display = endlessMode ? "flex" : "none";
     if(endlessMode){
-      const inp = document.getElementById("lbName");
-      try { if(inp && !inp.value) inp.value = localStorage.getItem("dimana-ini-lb-name") || ""; } catch(e){}
+      const lu = document.getElementById("lbUser");
+      if(lu) lu.innerHTML = hasSession() ? "Sebagai <b style=\"color:#ffd84d\">" + escHtml(sessionUser) + "</b>" : "Masuk dulu untuk menyimpan skor";
       const sb = document.getElementById("lbSubmit");
       if(sb){ sb.disabled = false; sb.textContent = "🏆 Simpan ke papan skor"; }
       if(correctCount > 0) fxEnd();
@@ -1723,11 +1850,9 @@ document.getElementById("soundBtn").addEventListener("click", function(){
 });
 document.getElementById("lbSubmit").addEventListener("click", function(){
   const btn = this;
-  const inp = document.getElementById("lbName");
-  const name = ((inp && inp.value || "").trim().slice(0, 18)) || "Pemain";
+  const name = sessionUser || "Pemain";
   const correctCount = results.filter(function(r){ return r.correct; }).length;
   btn.disabled = true; btn.textContent = "Mengirim…";
-  try { localStorage.setItem("dimana-ini-lb-name", name); } catch(e){}
   lbSubmitEntry({name: name, correct: correctCount, score: score}).then(function(){
     btn.textContent = "✅ Tersimpan di papan skor!";
     setTimeout(openBoard, 700);
@@ -1736,6 +1861,30 @@ document.getElementById("lbSubmit").addEventListener("click", function(){
     btn.textContent = (err && err.code === "not_configured") ? "⚠️ Papan skor belum aktif" : "⚠️ Gagal menyimpan, coba lagi";
   });
 });
+async function handleAuth(mode){
+  const msg = document.getElementById("loginMsg");
+  const u = (document.getElementById("loginUser").value || "").trim().slice(0, 18);
+  const p = document.getElementById("loginPass").value || "";
+  const setMsg = function(t){ if(msg) msg.textContent = t; };
+  if(u.length < 3){ setMsg("Username minimal 3 karakter ya."); return; }
+  if(p.length < 4){ setMsg("Password minimal 4 karakter ya."); return; }
+  setMsg(mode === "register" ? "Membuat akun…" : "Masuk…");
+  try {
+    const s = mode === "register" ? await authRegister(u, p) : await authLogin(u, p);
+    saveSession(s.token, s.username, s.server);
+    setMsg("");
+    enterLobby();
+  } catch(e){
+    if(e.code === "username_taken") setMsg("Username itu sudah dipakai. Coba yang lain atau tekan MASUK.");
+    else if(e.code === "invalid_credentials") setMsg("Username atau password salah. Belum punya akun? Tekan Buat akun baru.");
+    else if(e.code === "invalid_input") setMsg("Username hanya boleh huruf, angka, spasi, titik, atau underscore.");
+    else setMsg("📴 Tidak bisa terhubung ke server akun. Periksa internetmu lalu coba lagi.");
+  }
+}
+document.getElementById("loginBtn").addEventListener("click", function(){ handleAuth("login"); this.blur(); });
+document.getElementById("registerBtn").addEventListener("click", function(){ handleAuth("register"); this.blur(); });
+document.getElementById("logoutBtn").addEventListener("click", function(){ doLogout(); this.blur(); });
+document.getElementById("loginPass").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); handleAuth("login"); } });
 window.addEventListener("keydown", function(e){
   if(e.key === "Escape"){
     const b = document.getElementById("boardScreen");
@@ -1853,8 +2002,13 @@ window.addEventListener("load", function(){
     if(unlocked) return;
     unlocked = true;
     if(dlScreen) dlScreen.classList.add("hidden");
-    if(startScreen) startScreen.classList.remove("hidden");
-    if(map) fitModeBounds(true);
+    if(hasSession()){
+      if(startScreen) startScreen.classList.remove("hidden");
+      updateUserInfo();
+      if(map) fitModeBounds(true);
+    } else {
+      showLoginScreen("");
+    }
   }
 
   if(standalone || location.protocol === "file:") unlockGame();
