@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Dimana ini? — Game Tebak Peta</title>
-<meta name="description" content="Game tebak lokasi negara di peta dunia: lihat bendera, taruh pin, makin dekat makin tinggi skormu.">
+<meta name="description" content="Game tebak negara di peta dunia: lihat bendera, klik negaranya di peta, benar dapat poin penuh. Oleh TINZX.">
 <meta name="author" content="TINZX">
 <meta name="application-name" content="Dimana ini?">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com https://flagcdn.com https://*.arcgisonline.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://flagcdn.com https://*.arcgisonline.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
@@ -46,7 +46,7 @@
   #statsRow{display:flex;gap:7px;justify-content:center;margin-top:10px;flex-wrap:wrap}
   .stat{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);
     border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#dbeafe}
-  .stat span{color:#ffd84d;font-weight:900}
+  .stat span{color:#ffd84d;font-weight:900;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .stat span.bump{animation:bump .4s ease}
   @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35);color:#fff}100%{transform:scale(1)}}
   .quitStat{background:rgba(255,90,90,.16);border-color:rgba(255,120,120,.38);color:#ffd0d0;pointer-events:auto}
@@ -100,17 +100,6 @@
   #resultCard .big{font-size:18px;font-weight:900;color:#fff}
   #resultCard .pts{font-size:28px;font-weight:900;color:#5cf08a;margin-top:8px;text-shadow:0 2px 16px rgba(46,230,107,.35)}
 
-  /* Pin kustom (divIcon) */
-  .pin{position:relative;width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;
-    border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.5);animation:pinDrop .3s cubic-bezier(.2,.9,.3,1.35)}
-  .pin span{transform:rotate(45deg);font-size:17px}
-  .pin.guess{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
-  .pin.answer{background:linear-gradient(135deg,#22c55e,#15803d)}
-  .pin.miss{background:linear-gradient(135deg,#ef4444,#b91c1c)}
-  .pin.answer::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(46,230,107,.75);
-    animation:pinPulse 1.6s ease-out infinite;pointer-events:none}
-  @keyframes pinPulse{0%{transform:scale(.62);opacity:.9}100%{transform:scale(1.45);opacity:0}}
-  @keyframes pinDrop{from{transform:rotate(-45deg) scale(.5);opacity:0}to{transform:rotate(-45deg) scale(1);opacity:1}}
   .leaflet-popup-content-wrapper{background:#08233f;color:#fff;border-radius:16px;border:1px solid rgba(125,211,252,.5);
     box-shadow:0 14px 34px rgba(0,0,0,.5)}
   .leaflet-popup-tip{background:#08233f}
@@ -373,13 +362,13 @@
       <img id="flagImg" src="https://flagcdn.com/w320/id.png" alt="Bendera negara">
       <div>
         <div id="countryName">INDONESIA</div>
-        <div id="countryHint">Klik di peta letak negara ini! 👇</div>
+        <div id="countryHint">Klik negaranya di peta! 👇</div>
       </div>
     </div>
     <div id="statsRow">
       <div class="stat">🎮 Ronde <span id="roundTxt">1/5</span></div>
       <div class="stat">⭐ Skor <span id="scoreTxt">0</span></div>
-      <div class="stat">📏 Jarak <span id="distTxt">—</span></div>
+      <div class="stat">🎯 Tebakan <span id="distTxt">—</span></div>
       <button class="stat quitStat" id="quitBtn" title="Keluar ke lobby">🏠 Lobby</button>
     </div>
     <div id="timerWrap"><div id="timerBar"></div></div>
@@ -392,14 +381,14 @@
 
 <!-- Hasil ronde -->
 <div id="resultCard">
-  <h3 id="resultTitle">SEMPURNA! 🎉</h3>
+  <h3 id="resultTitle">TEPAT! 🎉</h3>
   <p id="resultBody"></p>
   <p class="pts" id="resultPts">+1000 poin</p>
 </div>
 
 <!-- Panel bawah -->
 <div id="bottomPanel" style="display:none">
-  <div id="instruction">🗺️ <b>Klik peta</b> buat naruh pin, atau tekan <b>SPASI</b> buat pin di tengah peta!</div>
+  <div id="instruction">🗺️ <b>Klik negara</b> di peta yang sesuai dengan bendera di atas!</div>
   <button id="lockBtn" disabled>🔒 KUNCI JAWABAN (SPASI)</button>
   <button id="nextBtn">RONDE BERIKUTNYA ➜</button>
 </div>
@@ -426,8 +415,8 @@
 
       <div class="dlHeroBody">
         <p class="dlKicker">GAME GEOGRAFI • GRATIS • TANPA IKLAN</p>
-        <h1>Tebak letak negara, <span>satu pin demi satu pin.</span></h1>
-        <p class="dlLead">Lihat benderanya, cari negaranya di peta, lalu taruh pin. Makin dekat tebakanmu, makin besar skormu.
+        <h1>Temukan negaranya, <span>satu klik demi satu klik.</span></h1>
+        <p class="dlLead">Lihat benderanya, cari negaranya di peta, lalu klik wilayahnya. Jawaban benar langsung dapat poin penuh.
           <b><span id="totalCountriesDl">198</span> negara</b> · 6 wilayah · 5 ronde.</p>
         <div class="dlActions">
           <button class="dlPrimary" id="downloadBtn" type="button">⬇️ Download sekarang</button>
@@ -449,7 +438,7 @@
       <p class="dlInfoLead">Dari menebak benua sampai mengejar rekor, semuanya ada di satu app ringan yang bisa dibuka offline.</p>
       <div class="dlFeatureList">
         <div class="dlFeature"><span class="dlFeatIcon">🌍</span><div><b>198 negara, 6 wilayah</b><p>Main seluruh dunia atau pilih satu benua: Asia, Eropa, Amerika, Afrika, Oceania.</p></div></div>
-        <div class="dlFeature"><span class="dlFeatIcon">🎯</span><div><b>5 ronde, skor dari jarak</b><p>Tiap ronde ada titik target acak di dalam negara. Semakin dekat pin-mu, semakin besar poinnya.</p></div></div>
+        <div class="dlFeature"><span class="dlFeatIcon">🎯</span><div><b>5 ronde, benar atau salah</b><p>Klik negara yang sesuai dengan bendera. Benar dapat 1000 poin, salah 0 poin.</p></div></div>
         <div class="dlFeature"><span class="dlFeatIcon">🏆</span><div><b>Rekor per wilayah</b><p>Skor terbaikmu tersimpan di perangkat dan tampil di kartu lobby.</p></div></div>
         <div class="dlFeature"><span class="dlFeatIcon">📴</span><div><b>Bisa offline</b><p>Setelah di-install, game tetap terbuka tanpa internet. Peta butuh koneksi saat area baru dibuka.</p></div></div>
       </div>
@@ -483,7 +472,7 @@
     </div>
     <p class="brandTag">GAME GEOGRAFI · TINZX</p>
     <h1>DIMANA<br><span class="accent">INI?</span></h1>
-    <p class="subtitle">Lihat bendera negaranya, lalu taruh pin di peta dunia.<br>Makin dekat tebakanmu, makin besar skormu.</p>
+    <p class="subtitle">Lihat bendera negaranya, lalu klik negaranya di peta dunia.<br>Benar dapat poin penuh, salah langsung ketahuan.</p>
     <div class="quickFacts">
       <div class="fact"><b><span id="totalCountries">198</span></b><span>negara</span></div>
       <div class="fact"><b>5</b><span>ronde</span></div>
@@ -495,9 +484,9 @@
     <div id="lobbySummary">Mode terpilih: <b>🌍 Seluruh Dunia</b></div>
     <button class="bigBtn" id="startBtn">▶ MULAI MAIN</button>
     <div class="howtoPanel">
-      <div class="howtoRow"><span aria-hidden="true">⌨️</span><p><b>Tanpa mouse?</b> Tekan <b>SPASI</b> buat pin di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab.</p></div>
-      <div class="howtoRow"><span aria-hidden="true">📱</span><p><b>Di HP:</b> tap peta buat naruh pin, cubit dengan 2 jari buat zoom.</p></div>
-      <div class="howtoRow"><span aria-hidden="true">🎯</span><p>Titik target tiap ronde acak di wilayah negara — skor dihitung dari jarak pin-mu ke titik itu.</p></div>
+      <div class="howtoRow"><span aria-hidden="true">⌨️</span><p><b>Tanpa mouse?</b> Tekan <b>SPASI</b> buat memilih negara di tengah peta, geser pakai <b>panah</b>, tekan <b>SPASI</b> lagi buat menjawab.</p></div>
+      <div class="howtoRow"><span aria-hidden="true">📱</span><p><b>Di HP:</b> sentuh wilayah negara di peta, cubit dengan 2 jari buat zoom.</p></div>
+      <div class="howtoRow"><span aria-hidden="true">🎯</span><p>Tiap ronde: klik negara yang sesuai. Benar = <b>1000 poin</b>, salah = 0. Titik kecil menandai negara kepulauan kecil.</p></div>
     </div>
     <p class="credit">✨ Dibuat oleh <b>TINZX</b> ✨</p>
   </div>
@@ -513,8 +502,8 @@
     <h1>GAME SELESAI</h1>
     <div class="finalStats">
       <div class="finalStat"><div class="v" id="finalScore">0</div><div class="l">SKOR TOTAL ⭐</div></div>
-      <div class="finalStat"><div class="v" id="finalAvg">—</div><div class="l">RATA-RATA JARAK 📏</div></div>
-      <div class="finalStat"><div class="v" id="finalNear">—</div><div class="l">PALING DEKAT 🎯</div></div>
+      <div class="finalStat"><div class="v" id="finalAvg">—</div><div class="l">JAWABAN BENAR ✅</div></div>
+      <div class="finalStat"><div class="v" id="finalNear">—</div><div class="l">AKURASI 🎯</div></div>
     </div>
     <div id="rankText">Master Peta 🗺️</div>
     <div id="rankSub">Luar biasa!</div>
@@ -527,10 +516,11 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="./countries.js"></script>
 <script>
 /* ================= DATA NEGARA =================
-   points = titik-titik di dalam wilayah negara (untuk negara kepulauan/negara besar,
-   klik di pulau mana pun akan dinilai dekat). Jarak = jarak ke titik terdekat. */
+   points = titik-titik di dalam wilayah negara (dipakai untuk menandai negara kecil
+   dan memusatkan peta). Jawaban dinilai dari negara yang diklik, bukan jarak. */
 const COUNTRIES = [
   // ---- ASIA ----
   {name:"Indonesia",flag:"🇮🇩",code:"id",benua:"asia",lat:-2.5,lng:118,points:[[-6.2,106.8],[3.6,98.7],[-7.8,110.4],[-8.65,115.2],[-1.2,116.4],[0.9,109.3],[-1.5,120.4],[-4.0,136.0],[-1.8,141.0],[-3.0,102.3]]},
@@ -757,6 +747,15 @@ COUNTRIES.forEach(function(c){
   }
   if(en) c.name = en;
 });
+const COUNTRY_BY_CODE = {};
+COUNTRIES.forEach(function(c){ COUNTRY_BY_CODE[c.code] = c; });
+function poolCountries(){
+  return COUNTRIES.filter(function(c){ return mode === "dunia" || c.benua === mode; });
+}
+function isPoolCode(code){
+  const c = COUNTRY_BY_CODE[code];
+  return !!c && (mode === "dunia" || c.benua === mode);
+}
 
 const BOUNDS = {
   dunia:   {b:[[-62,-182],[86,182]], zoom:2},
@@ -769,11 +768,11 @@ const BOUNDS = {
 const TOTAL_ROUND = 5, ROUND_TIME = 30;
 
 /* ================= STATE ================= */
-let map = null, guessMarker = null, answerMarker = null, line = null;
+let map = null, countryLayer = null;
+let layersByCode = {}, dotByCode = {};
 let mode = "dunia";
 let questions = [], roundIndex = 0, score = 0;
-let current = null, target = null, guessLatLng = null, phase = "idle"; // idle | playing | revealed
-let centerPin = false; // true = pin dipasang lewat SPASI, ikut mengikuti titik tengah peta
+let current = null, guessCode = null, phase = "idle"; // idle | playing | revealed
 let timerId = null, timeLeft = ROUND_TIME, deadline = 0;
 let results = [];
 
@@ -786,7 +785,7 @@ const MODES = [
   {id:"afrika",  emoji:"🌍", name:"Afrika"},
   {id:"oceania", emoji:"🏝️", name:"Oceania"}
 ];
-const BEST_KEY = "dimana-ini-best-v2-"; // format baru (5 ronde) — rekor lama 15 ronde tidak dipakai lagi
+const BEST_KEY = "dimana-ini-best-v3-"; // format baru: jawaban benar/salah (1000 poin per jawaban benar)
 
 function getBest(m){
   try {
@@ -865,56 +864,143 @@ function initMap(){
     });
   }
   addTiles();
-  map.on("click", function(e){
-    if(phase !== "playing") return;
-    centerPin = false;
-    guessLatLng = e.latlng;
-    placeGuessPin(e.latlng);
-    document.getElementById("lockBtn").disabled = false;
+  setupCountryLayer();
+  // Klik di laut / area kosong (klik negara ditangani layer polygon masing-masing).
+  map.on("click", function(){
+    if(phase !== "playing" || guessCode) return;
     document.getElementById("instruction").innerHTML =
-      "📍 Pin dipasang! Tekan <b>SPASI</b> atau klik <b>KUNCI JAWABAN</b>.";
+      "🌊 Itu bukan wilayah negara. Klik negara yang sesuai dengan bendera di atas!";
   });
-  // Kalau pin dipasang lewat SPASI (di tengah peta), pin ikut bergeser saat peta digeser/di-zoom.
-  map.on("move", function(){
-    if(phase === "playing" && centerPin && guessLatLng){
-      guessLatLng = map.getCenter();
-      if(guessMarker) guessMarker.setLatLng(guessLatLng);
+}
+function countryStyle(code){
+  if(phase === "revealed"){
+    if(current && code === current.code) return {color:"#15803d", weight:2.5, fillColor:"#22c55e", fillOpacity:.5};
+    if(code === guessCode) return {color:"#b91c1c", weight:2.5, fillColor:"#ef4444", fillOpacity:.45};
+    return {color:"rgba(255,255,255,.3)", weight:.7, fillColor:"#94a3b8", fillOpacity:.02};
+  }
+  if(guessCode === code) return {color:"#1d4ed8", weight:2.5, fillColor:"#3b82f6", fillOpacity:.45};
+  if(phase === "playing" && isPoolCode(code)) return {color:"rgba(255,255,255,.55)", weight:1, fillColor:"#2ee66b", fillOpacity:.06};
+  return {color:"rgba(255,255,255,.22)", weight:.6, fillColor:"#94a3b8", fillOpacity:.02};
+}
+function dotStyle(code){
+  if(phase === "revealed"){
+    if(current && code === current.code) return {radius:10, color:"#fff", weight:2, fillColor:"#22c55e", fillOpacity:1};
+    if(code === guessCode) return {radius:9, color:"#fff", weight:2, fillColor:"#ef4444", fillOpacity:1};
+  }
+  if(guessCode === code) return {radius:9, color:"#fff", weight:2, fillColor:"#3b82f6", fillOpacity:1};
+  const active = phase === "playing" && isPoolCode(code);
+  return {radius:7, color:"#fff", weight:1.5, fillColor:active ? "#2ee66b" : "#94a3b8", fillOpacity:active ? .55 : .2};
+}
+function setupCountryLayer(){
+  if(typeof COUNTRY_SHAPES !== "undefined"){
+    countryLayer = L.geoJSON(COUNTRY_SHAPES, {
+      style: function(f){ return countryStyle(String(f.properties.code).toLowerCase()); },
+      onEachFeature: function(f, layer){
+        const code = String(f.properties.code).toLowerCase();
+        (layersByCode[code] = layersByCode[code] || []).push(layer);
+        layer.on("click", function(e){
+          L.DomEvent.stopPropagation(e);
+          onCountryClick(code);
+        });
+        layer.on("mouseover", function(){
+          if(phase === "playing" && isPoolCode(code) && guessCode !== code){
+            layer.setStyle({weight:2, fillOpacity:.22});
+          }
+        });
+        layer.on("mouseout", function(){ layer.setStyle(countryStyle(code)); });
+      }
+    }).addTo(map);
+  }
+  // Negara kepulauan/mikro yang terlalu kecil untuk polygon: beri titik yang bisa diklik.
+  // Kalau countries.js gagal dimuat, semua negara tetap bisa dimainkan lewat titik ini.
+  COUNTRIES.forEach(function(c){
+    if(layersByCode[c.code]) return;
+    const dot = L.circleMarker([c.lat, c.lng], dotStyle(c.code)).addTo(map);
+    dot.on("click", function(e){
+      L.DomEvent.stopPropagation(e);
+      onCountryClick(c.code);
+    });
+    dot.on("mouseover", function(){
+      if(phase === "playing" && isPoolCode(c.code) && guessCode !== c.code){
+        dot.setStyle({radius:9, fillOpacity:.9});
+      }
+    });
+    dot.on("mouseout", function(){ dot.setStyle(dotStyle(c.code)); });
+    dotByCode[c.code] = dot;
+  });
+}
+function refreshCountryStyles(){
+  Object.keys(layersByCode).forEach(function(code){
+    layersByCode[code].forEach(function(l){ l.setStyle(countryStyle(code)); });
+  });
+  Object.keys(dotByCode).forEach(function(code){ dotByCode[code].setStyle(dotStyle(code)); });
+}
+function onCountryClick(code){
+  if(phase !== "playing") return;
+  if(!isPoolCode(code)){
+    document.getElementById("instruction").innerHTML =
+      "🙈 Itu di luar wilayah mode ini. Pilih negara di <b>" + modeInfo(mode).name + "</b>.";
+    return;
+  }
+  guessCode = code;
+  refreshCountryStyles();
+  const c = COUNTRY_BY_CODE[code];
+  const nm = c ? c.name : code.toUpperCase();
+  document.getElementById("lockBtn").disabled = false;
+  document.getElementById("distTxt").textContent = nm;
+  document.getElementById("distTxt").title = nm;
+  document.getElementById("instruction").innerHTML =
+    "📍 Kamu pilih <b>" + nm + "</b>. Tekan <b>SPASI</b> atau klik <b>KUNCI JAWABAN</b>.";
+}
+function countryAtCenter(){
+  if(!map) return null;
+  const center = map.getCenter();
+  let best = null, bestArea = Infinity;
+  poolCountries().forEach(function(c){
+    const layers = layersByCode[c.code];
+    if(layers){
+      layers.forEach(function(l){
+        const b = l.getBounds();
+        if(b.contains(center)){
+          const area = (b.getNorth()-b.getSouth()) * (b.getEast()-b.getWest());
+          if(area < bestArea){ bestArea = area; best = c; }
+        }
+      });
+    } else {
+      const dot = dotByCode[c.code];
+      if(dot && map.latLngToContainerPoint(dot.getLatLng()).distanceTo(map.latLngToContainerPoint(center)) < 30){ best = c; bestArea = 0; }
     }
   });
+  if(best) return best;
+  // Fallback: negara dengan titik pusat terdekat dari tengah peta.
+  poolCountries().forEach(function(c){
+    const km = haversineKm([center.lat, center.lng], [c.lat, c.lng]);
+    if(km < bestArea){ bestArea = km; best = c; }
+  });
+  return best;
 }
-function pinIcon(cls, emoji){
-  return L.divIcon({className:"", iconSize:[38,38], iconAnchor:[19,36], popupAnchor:[0,10],
-    html:'<div class="pin '+cls+'"><span>'+emoji+'</span></div>'});
+function focusCountry(code){
+  if(!map) return;
+  const layers = layersByCode[code];
+  if(layers && layers.length){
+    const b = L.latLngBounds([]);
+    layers.forEach(function(l){ b.extend(l.getBounds()); });
+    map.stop();
+    map.flyToBounds(b.pad(0.35), {duration:0.8, maxZoom:5});
+  } else {
+    const c = COUNTRY_BY_CODE[code];
+    if(c){ map.stop(); map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 4), {duration:0.8}); }
+  }
 }
-function placeGuessPin(latlng){
-  // Pakai marker yang sama kalau sudah ada, biar tidak berkedip saat klik ulang.
-  if(guessMarker) guessMarker.setLatLng(latlng);
-  else guessMarker = L.marker(latlng,{icon:pinIcon("guess","📍")}).addTo(map);
-}
-
 /* ================= UTIL ================= */
 function haversineKm(a,b){
   const R=6371, dLat=(b[0]-a[0])*Math.PI/180, dLng=(b[1]-a[1])*Math.PI/180;
   const s=Math.sin(dLat/2)**2 + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(s));
 }
-// Titik target ronde: acak dari titik-titik wilayah negara, jadi tidak selalu ibu kota.
-function pickTarget(country){
-  const pts = (country.points && country.points.length) ? country.points : [[country.lat, country.lng]];
-  return pts[Math.floor(Math.random() * pts.length)];
-}
-// Skor turun mulus mengikuti jarak ke titik target (maks 1000, min 50).
-function scoreFor(km){
-  if(km < 80) return {pts:1000, label:"SEMPURNA! 🎉"};
-  const pts = Math.max(50, Math.round(1000 * Math.exp(-(km - 80) / 1300)));
-  if(km < 400)  return {pts, label:"KEREN BANGET! 🔥"};
-  if(km < 1200) return {pts, label:"BAGUS! 👍"};
-  if(km < 2500) return {pts, label:"LUMAYAN 😅"};
-  return {pts, label:"JAUH BANGET 😵"};
-}
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function buildQuestions(){
-  const pool = COUNTRIES.filter(c => mode === "dunia" || c.benua === mode);
+  const pool = poolCountries();
   if(!pool.length) return [];
   const qs = [];
   // Ambil tanpa pengulangan selama stok negara mencukupi (semua mode >= 5 negara).
@@ -926,11 +1012,6 @@ function buildQuestions(){
     }
   }
   return qs;
-}
-function fmtKm(km){
-  // Jangan tampilkan 7.990 km sebagai "8,0 km" — pakai pemisah ribuan.
-  if(km < 10) return km.toFixed(1).replace(".",",")+" km";
-  return Math.round(km).toLocaleString("id-ID")+" km";
 }
 function flagTag(code){ return '<img class="inlineFlag" src="https://flagcdn.com/w160/'+code+'.png" alt="">'; }
 
@@ -967,20 +1048,19 @@ function fitModeBounds(animate){
   else map.fitBounds(cfg.b);
 }
 function clearGuessLayers(){
-  [guessMarker,answerMarker,line].forEach(m=>{ if(m && map) map.removeLayer(m); });
-  guessMarker=answerMarker=line=null; guessLatLng=null; centerPin=false;
+  guessCode = null;
+  refreshCountryStyles();
 }
 function startRound(){
   clearGuessLayers();
   current = questions[roundIndex];
-  target = pickTarget(current);
   phase = "playing";
   document.getElementById("lockBtn").style.display = "block";
   document.getElementById("lockBtn").disabled = true;
   document.getElementById("nextBtn").style.display = "none";
   document.getElementById("resultCard").style.display = "none";
   document.getElementById("instruction").innerHTML =
-    "🗺️ <b>Klik peta</b> buat naruh pin, atau tekan <b>SPASI</b> buat pin di tengah peta!";
+    "🗺️ <b>Klik negara</b> di peta yang sesuai dengan bendera di atas!";
   const fi = document.getElementById("flagImg");
   fi.src = "https://flagcdn.com/w320/"+current.code+".png";
   fi.alt = "Bendera "+current.name;
@@ -989,9 +1069,11 @@ function startRound(){
   if(nxt){ const im = new Image(); im.src = "https://flagcdn.com/w320/"+nxt.code+".png"; }
   document.getElementById("countryName").textContent = current.name.toUpperCase();
   document.getElementById("countryHint").textContent =
-    mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Cari di benua "+modeInfo(mode).name+"! Klik di peta 👇";
+    mode==="dunia" ? "Di mana letak negara ini? Klik di peta! 👇" : "Cari di benua "+modeInfo(mode).name+"! Klik negaranya 👇";
   updateHud();
   document.getElementById("distTxt").textContent = "—";
+  document.getElementById("distTxt").title = "";
+  refreshCountryStyles();
   if(map){ map.stop(); fitModeBounds(true); }
   // Fokus ke peta biar tombol panah langsung bisa menggeser peta (mode keyboard-only)
   if(map) map.getContainer().focus({preventScroll:true});
@@ -1054,46 +1136,41 @@ function drawTimer(){
 function onTimeout(){
   if(phase!=="playing") return;
   document.getElementById("instruction").innerHTML = "⏰ <b>Waktu habis!</b>";
-  reveal(false);
+  // Kalau sudah memilih negara tapi belum sempat mengunci, jawaban itu tetap dihitung.
+  reveal(!!guessCode);
 }
 function lockAnswer(){
-  if(phase!=="playing" || !guessLatLng) return;
+  if(phase!=="playing" || !guessCode) return;
   clearInterval(timerId); timerId = null;
   reveal(true);
 }
 function reveal(hasGuess){
   phase = "revealed";
   document.getElementById("lockBtn").disabled = true;
-  let km = null, pts = 0, label = "TIDAK MENEBAK 😅";
+  const picked = hasGuess ? COUNTRY_BY_CODE[guessCode] : null;
+  const correct = !!(hasGuess && guessCode === current.code);
+  const pts = correct ? 1000 : 0;
+  score += pts;
 
-  if(hasGuess && guessLatLng){
-    const g = [guessLatLng.lat, guessLatLng.lng];
-    km = haversineKm(g, target);
-    const s = scoreFor(km); pts = s.pts; label = s.label;
-    score += pts;
+  refreshCountryStyles();
+  focusCountry(current.code);
 
-    // Pin target ronde ini (acak di wilayah negara) + garis dari tebakan
-    answerMarker = L.marker(target,{icon:pinIcon("answer","🏁")}).addTo(map)
-      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Titik target ronde ini<br>Jarakmu: <b>"+fmtKm(km)+"</b><br>Skor: <b>+"+pts+"</b>",{autoPan:false}).openPopup();
-    line = L.polyline([g, target],{color:"#ffb020",weight:4,dashArray:"8 8"}).addTo(map);
-    document.getElementById("distTxt").textContent = fmtKm(km);
-    if(map){ map.stop(); map.flyToBounds(L.latLngBounds([g, target]).pad(0.35),{duration:0.8}); }
-  } else {
-    answerMarker = L.marker(target,{icon:pinIcon("miss","🏁")}).addTo(map)
-      .bindPopup("<b>📍 "+flagTag(current.code)+current.name.toUpperCase()+"</b><br>Kamu tidak menebak!<br>Skor: <b>0</b>",{autoPan:false}).openPopup();
-    if(map){ map.stop(); map.flyTo(target, Math.max(map.getZoom(),4),{duration:0.8}); }
-  }
-
-  results.push({name:current.name, flag:current.flag, code:current.code, km:km, pts:pts});
+  document.getElementById("distTxt").textContent = correct ? "✅ Benar" : hasGuess ? "❌ Salah" : "⏰ Habis";
+  document.getElementById("distTxt").title = "";
+  results.push({name:current.name, flag:current.flag, code:current.code, correct:correct, pts:pts, guess:picked?picked.name:null});
   updateHud();
 
-  document.getElementById("resultTitle").textContent = label;
-  document.getElementById("resultBody").innerHTML = hasGuess
-    ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ada di sekitar titik target 🏁<br>Jarak tebakanmu: <span class='big'>"+fmtKm(km)+"</span>"
-    : flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> ada di pin target 🏁<br>Waktu habis — klik lebih cepat ya!";
+  document.getElementById("resultTitle").textContent = correct ? "TEPAT! 🎉" : hasGuess ? "SALAH 😅" : "TIDAK MENEBAK 😅";
+  document.getElementById("resultBody").innerHTML = correct
+    ? flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b> — kamu klik negara yang benar! ✅"
+    : hasGuess
+      ? flagTag(current.code)+"Jawabannya <b>"+current.name.toUpperCase()+"</b>.<br>Kamu memilih <b>"+picked.name+"</b>."
+      : flagTag(current.code)+"<b>"+current.name.toUpperCase()+"</b>.<br>Waktu habis — klik lebih cepat ya!";
   document.getElementById("resultPts").textContent = "+"+pts+" poin ⭐";
   document.getElementById("resultCard").style.display = "block";
-  document.getElementById("instruction").innerHTML = "Lihat garis oranye itu — sejauh itu tebakanmu! Tekan <b>SPASI</b> buat lanjut. 📏";
+  document.getElementById("instruction").innerHTML = correct
+    ? "Mantap! Tekan <b>SPASI</b> buat lanjut. 🎉"
+    : "Lihat negara hijau itu — itu jawabannya! Tekan <b>SPASI</b> buat lanjut. 🗺️";
   document.getElementById("lockBtn").style.display = "none";
   const nb = document.getElementById("nextBtn");
   nb.style.display = "block";
@@ -1106,11 +1183,10 @@ function nextRound(){
 }
 function showEnd(){
   phase = "idle";
-  const guessed = results.filter(r=>r.km!==null);
-  const avg = guessed.length ? guessed.reduce((a,r)=>a+r.km,0)/guessed.length : null;
-  const nearest = guessed.length ? Math.min(...guessed.map(r=>r.km)) : null;
+  const correctCount = results.filter(r=>r.correct).length;
+  const acc = Math.round((correctCount / TOTAL_ROUND) * 100);
   let rank, sub;
-  if(score>=4000){ rank="Master Peta 🗺️🏆"; sub="Luar biasa! Kamu hampir tidak pernah nyasar!"; }
+  if(score>=4000){ rank="Master Peta 🗺️🏆"; sub="Luar biasa! Kamu hampir tidak pernah salah!"; }
   else if(score>=3000){ rank="Penjelajah Hebat ✈️"; sub="Pengetahuan geografimu mantap!"; }
   else if(score>=2000){ rank="Tukang Jalan-Jalan 🧳"; sub="Lumayan! Sedikit lagi jadi Master Peta."; }
   else if(score>=1000){ rank="Butuh Jalan-Jalan 😅"; sub="Sering-sering lihat peta dunia ya!"; }
@@ -1121,12 +1197,12 @@ function showEnd(){
   if(newRecord) setBest(mode, score);
 
   document.getElementById("finalScore").textContent = score.toLocaleString("id-ID");
-  document.getElementById("finalAvg").textContent = avg!==null ? fmtKm(avg) : "—";
-  document.getElementById("finalNear").textContent = nearest!==null ? fmtKm(nearest) : "—";
+  document.getElementById("finalAvg").textContent = correctCount + " / " + TOTAL_ROUND;
+  document.getElementById("finalNear").textContent = acc + "%";
   document.getElementById("rankText").textContent = rank;
   document.getElementById("rankSub").textContent = (newRecord ? "🏆 REKOR BARU! " : "") + sub;
   document.getElementById("historyList").innerHTML = results.map((r,i)=>
-    "<div><span>"+(i+1)+". "+flagTag(r.code)+" <b>"+r.name+"</b></span><span>"+(r.km!==null?fmtKm(r.km):"—")+" &bull; +"+r.pts+"⭐</span></div>"
+    "<div><span>"+(i+1)+". "+flagTag(r.code)+" <b>"+r.name+"</b></span><span>"+(r.correct?"✅ Benar":"❌ Salah")+" &bull; +"+r.pts+"⭐</span></div>"
   ).join("");
   document.getElementById("hud").style.display = "none";
   document.getElementById("bottomPanel").style.display = "none";
@@ -1146,17 +1222,17 @@ function handleSpaceKey(e){
     e.preventDefault();
     if(e.repeat) return;
     const lockBtn = document.getElementById("lockBtn");
-    if(guessLatLng){
-      // Pin sudah ada -> SPASI = kunci jawaban
+    if(guessCode){
+      // Negara sudah dipilih -> SPASI = kunci jawaban
       if(!lockBtn.disabled) lockAnswer();
     } else {
-      // Belum ada pin -> taruh pin di tengah peta, biar bisa main tanpa mouse
-      centerPin = true;
-      guessLatLng = map.getCenter();
-      placeGuessPin(guessLatLng);
+      // Belum ada pilihan -> pilih negara di tengah peta, biar bisa main tanpa mouse
+      const c = countryAtCenter();
+      if(!c) return;
+      onCountryClick(c.code);
       lockBtn.disabled = false;
       document.getElementById("instruction").innerHTML =
-        "📍 Pin ada di tengah peta! Geser peta (pakai <b>panah</b> / mouse) buat atur posisi, lalu tekan <b>SPASI</b> lagi buat kunci jawaban.";
+        "⌨️ Negara di tengah peta dipilih: <b>"+c.name+"</b>. Geser peta pakai <b>panah</b>, lalu tekan <b>SPASI</b> lagi buat kunci jawaban.";
     }
     return;
   }
