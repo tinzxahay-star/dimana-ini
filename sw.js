@@ -3,7 +3,7 @@
    - Tile peta, bendera, dan aset CDN lain di-cache saat dipakai (cache-first)
    - Naikkan VERSION kalau app shell berubah besar. */
 
-const VERSION = "v19";
+const VERSION = "v20";
 const CACHE_PREFIX = "dimana-ini-";
 const LEGACY_CACHE_PREFIX = "dimana-negara-"; // cache dari nama lama ikut dibersihkan
 const APP_CACHE = CACHE_PREFIX + "app-" + VERSION;
