@@ -43,6 +43,7 @@ Setelah dipasang, buka app-nya dari layar utama / Start Menu. Di Windows, centan
 - **Bisa dimainkan tanpa mouse**: tekan `SPASI` untuk memilih negara di tengah peta, geser peta dengan tombol panah, tekan `SPASI` lagi untuk menjawab
 - Tombol **🏠 Lobby** (atau `Esc`) untuk keluar dari permainan kapan saja, plus **Kembali ke Lobby** di layar akhir
 - Mendukung **zoom 2 jari** di HP dan tata letak responsif (lobby bisa di-scroll di layar kecil)
+- **Update ringan**: kalau ada versi baru, lobby menampilkan tombol **Muat ulang**; pengecekan hanya mengunduh file service worker kecil (± 4 KB) dan cache versi lama dihapus otomatis
 - Peta fallback otomatis (Esri World Street Map → OpenStreetMap) kalau tile gagal dimuat
 - Hasil akhir berisi skor total, jumlah jawaban benar, akurasi, pangkat/rank, dan riwayat tiap ronde
 - Bendera non-persegi (mis. Nepal) tampil utuh, tidak terpotong
@@ -116,6 +117,7 @@ Skor maksimal **5000** dari 5 ronde. Pangkat akhir berdasarkan skor total:
 
 ## 🔄 Update Terbaru
 
+- **Notifikasi update hemat ruang**: kalau ada versi baru, layar awal menampilkan tombol “🔄 Versi baru tersedia · MUAT ULANG”. Pengecekan hanya mengunduh `sw.js` (± 4 KB); aset baru diambil saat update memang ada, dan cache versi lama dihapus otomatis setelah versi baru aktif. **Service worker v18**.
 - **Belajar dari kesalahan**: kalau jawaban salah, lokasi negara yang benar diberi label hijau dan garis putus-putus dari tebakanmu, lengkap dengan jarak dalam km. Peta juga menampilkan tebakan dan jawaban sekaligus. Titik negara kecil tidak lagi tampil hijau di peta (tetap bisa diklik). **Service worker v17**.
 - **Jawab dengan klik negara** (bukan pin lagi): wilayah negara di peta bisa diklik; jawaban benar = **1000 poin**, salah = 0. Negara yang benar ditandai hijau dan tebakan salah ditandai merah. Batas negara memakai data Natural Earth (disimpan di `countries.js`), dan 30 negara kecil yang tidak punya polygon diberi titik klik. Rekor direset karena aturan skor berubah (kunci `dimana-ini-best-v3-`). **Service worker v16**.
 - **Shortcut Desktop di Windows**: panduan install sekarang menjelaskan centang **“Create desktop shortcut”** saat install, plus cara menyalin shortcut dari Start Menu ke Desktop kalau terlanjur belum dibuat. Ikon app di HP tetap seperti biasa.
